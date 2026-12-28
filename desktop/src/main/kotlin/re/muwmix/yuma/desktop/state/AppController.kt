@@ -787,15 +787,32 @@ class AppController {
         }
     }
 
+    private fun isYouTubeVideoId(id: String): Boolean = Regex("^[A-Za-z0-9_-]{11}$").matches(id)
+
     fun createPlaylist(title: String, songs: List<SongItem> = emptyList(), onCreated: ((LocalPlaylist) -> Unit)? = null) {
         val cleanTitle = title.trim().ifBlank { "New playlist" }
         scope.launch {
             var ytId: String? = null
+            var remoteWarning: String? = null
             if (state.isLoggedIn) {
-                ytId = withContext(Dispatchers.IO) {
+                val createdId = withContext(Dispatchers.IO) {
                     runCatching {
-                        YouTube.createPlaylist(cleanTitle, songs.map { it.id }).getOrNull()
+                        YouTube.createPlaylist(cleanTitle).getOrThrow().removePrefix("VL")
                     }.getOrNull()
+                }
+                ytId = createdId
+                if (createdId == null) {
+                    remoteWarning = "Saved locally — YouTube Music sync failed"
+                } else {
+                    val videoIds = songs.map { it.id }.filter { isYouTubeVideoId(it) }.distinct()
+                    if (videoIds.isNotEmpty()) {
+                        val added = withContext(Dispatchers.IO) {
+                            runCatching { YouTube.addSongsToPlaylist(createdId, videoIds).getOrThrow() }
+                        }
+                        if (added.isFailure) {
+                            remoteWarning = "Playlist created, but some songs couldn't be added to YouTube Music"
+                        }
+                    }
                 }
             }
             val now = System.currentTimeMillis()
@@ -812,7 +829,7 @@ class AppController {
             state.library = state.library.copy(playlists = state.library.playlists + playlist)
             persistLibrary()
             state.showCreatePlaylist = false
-            snackbar("Playlist \"$cleanTitle\" created")
+            snackbar(remoteWarning ?: "Playlist \"$cleanTitle\" created")
             onCreated?.invoke(playlist)
             if (syncStarted) syncManager.requestSync()
         }
@@ -835,16 +852,19 @@ class AppController {
             updatePlaylist(playlistId) { it.copy(title = cleanTitle, updatedAt = System.currentTimeMillis()) }
             state.renamePlaylist = null
             snackbar("Playlist renamed")
+            if (syncStarted) syncManager.requestSync()
         }
     }
 
     fun deletePlaylist(playlistId: String) {
         val playlist = state.playlist(playlistId) ?: return
         scope.launch {
-            if (state.isLoggedIn && playlist.remote && playlist.youtubeId != null) {
-                withContext(Dispatchers.IO) {
-                    runCatching { YouTube.deletePlaylist(playlist.youtubeId) }
+            var remoteWarning: String? = null
+            if (state.isLoggedIn && playlist.youtubeId != null && (playlist.remote || playlist.syncToAccount)) {
+                val deleted = withContext(Dispatchers.IO) {
+                    runCatching { YouTube.deletePlaylist(playlist.youtubeId.removePrefix("VL")).isSuccess }.getOrDefault(false)
                 }
+                if (!deleted) remoteWarning = "Deleted locally — couldn't delete on YouTube Music"
             }
             state.library = state.library.copy(playlists = state.library.playlists.filterNot { it.id == playlistId })
             persistLibrary()
@@ -853,7 +873,7 @@ class AppController {
             ) {
                 state.detail = null
             }
-            snackbar("Playlist \"${playlist.title}\" deleted")
+            snackbar(remoteWarning ?: "Playlist \"${playlist.title}\" deleted")
             if (syncStarted) syncManager.requestSync()
         }
     }
@@ -865,9 +885,10 @@ class AppController {
             return
         }
         scope.launch {
-            if (state.isLoggedIn && playlist.youtubeId != null && (playlist.remote || playlist.syncToAccount)) {
+            val ytId = playlist.youtubeId
+            if (state.isLoggedIn && ytId != null && (playlist.remote || playlist.syncToAccount) && isYouTubeVideoId(song.id)) {
                 val ok = withContext(Dispatchers.IO) {
-                    runCatching { YouTube.addToPlaylist(playlist.youtubeId!!, song.id).isSuccess }.getOrDefault(false)
+                    runCatching { YouTube.addToPlaylist(ytId.removePrefix("VL"), song.id).isSuccess }.getOrDefault(false)
                 }
                 if (!ok) {
                     snackbar("Couldn't add to \"${playlist.title}\" on YouTube Music")
@@ -890,16 +911,21 @@ class AppController {
     fun removeFromPlaylist(playlistId: String, song: SongItem) {
         val playlist = state.playlist(playlistId) ?: return
         scope.launch {
-            if (state.isLoggedIn && playlist.youtubeId != null && playlist.remote) {
+            val ytId = playlist.youtubeId
+            if (state.isLoggedIn && ytId != null && (playlist.remote || playlist.syncToAccount)) {
                 val setVideoId = song.setVideoId ?: withContext(Dispatchers.IO) {
                     runCatching {
-                        YouTube.playlist(cleanPlaylistBrowseId(playlist.youtubeId!!)).getOrNull()
+                        YouTube.playlist(cleanPlaylistBrowseId(ytId)).getOrNull()
                             ?.songs?.firstOrNull { it.id == song.id }?.setVideoId
                     }.getOrNull()
                 }
                 if (setVideoId != null) {
-                    withContext(Dispatchers.IO) {
-                        runCatching { YouTube.removeFromPlaylist(playlist.youtubeId, song.id, setVideoId) }
+                    val removed = withContext(Dispatchers.IO) {
+                        runCatching { YouTube.removeFromPlaylist(ytId.removePrefix("VL"), song.id, setVideoId).isSuccess }.getOrDefault(false)
+                    }
+                    if (!removed) {
+                        snackbar("Couldn't remove from YouTube Music — try again")
+                        return@launch
                     }
                 } else {
                     snackbar("Couldn't remove from YouTube Music (missing playlist entry id)")
@@ -939,6 +965,38 @@ class AppController {
 
     // ── YouTube library sync ─────────────────────────────────────────────
 
+    /**
+     * Pushes local playlists that were created offline (or whose remote creation failed)
+     * to the signed-in YouTube Music account. Returns the number pushed.
+     */
+    private suspend fun pushUnsyncedPlaylistsToYouTube(): Int {
+        if (!state.isLoggedIn) return 0
+        val candidates = state.library.playlists.filter { p ->
+            !p.remote && p.youtubeId == null && p.syncToAccount &&
+                (p.songs.isEmpty() || p.songs.any { isYouTubeVideoId(it.id) })
+        }
+        var pushed = 0
+        for (p in candidates) {
+            val videoIds = p.songs.map { it.id }.filter { isYouTubeVideoId(it) }.distinct()
+            val ytId = withContext(Dispatchers.IO) {
+                runCatching {
+                    val created = YouTube.createPlaylist(p.title).getOrThrow().removePrefix("VL")
+                    if (videoIds.isNotEmpty()) {
+                        // Keep the created playlist id even if adding a batch fails so the next
+                        // sync reuses it instead of creating a duplicate playlist.
+                        runCatching { YouTube.addSongsToPlaylist(created, videoIds).getOrThrow() }
+                    }
+                    created
+                }.getOrNull()
+            }
+            if (!ytId.isNullOrBlank()) {
+                updatePlaylist(p.id) { it.copy(youtubeId = ytId, updatedAt = System.currentTimeMillis()) }
+                pushed++
+            }
+        }
+        return pushed
+    }
+
     fun syncYouTubeLibrary(silent: Boolean = false) {
         if (!state.isLoggedIn || state.librarySyncing) return
         scope.launch(Dispatchers.Main) {
@@ -946,6 +1004,7 @@ class AppController {
             try {
                 if (state.settings.syncEnabled) syncManager.requestSync()
                 val settingsSnapshot = state.settings
+                val pushedCount = runCatching { pushUnsyncedPlaylistsToYouTube() }.getOrDefault(0)
                 val likedPage = withContext(Dispatchers.IO) {
                     YouTube.library("FEmusic_liked_videos").completed().getOrThrow()
                 }
@@ -962,33 +1021,47 @@ class AppController {
                     .orEmpty()
 
                 val now = System.currentTimeMillis()
-                val localOnly = state.library.playlists.filter { !it.remote && it.youtubeId == null }
-                val previousRemote = state.library.playlists.filter { it.remote || it.youtubeId != null }
-                    .associateBy { it.youtubeId ?: it.id.removePrefix("yt-") }
+                val existing = state.library.playlists
+                val remoteIds = remoteItems.map { it.id.removePrefix("VL") }.toSet()
+                val previousByYtId = existing.mapNotNull { p ->
+                    val yt = p.youtubeId?.removePrefix("VL")?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
+                    yt to p
+                }.toMap()
                 val mergedRemote = remoteItems.map { p ->
-                    val prev = previousRemote[p.id] ?: previousRemote[p.id.removePrefix("VL")]
+                    val pid = p.id.removePrefix("VL")
+                    val prev = previousByYtId[pid]
                     LocalPlaylist(
-                        id = prev?.id ?: "yt-${p.id}",
+                        id = prev?.id ?: "yt-$pid",
                         title = p.title,
                         description = p.description.orEmpty(),
                         thumbnail = p.thumbnail ?: prev?.thumbnail,
                         songs = prev?.songs.orEmpty(),
                         remote = true,
-                        youtubeId = p.id,
+                        youtubeId = pid,
                         author = p.author?.name ?: prev?.author,
                         createdAt = prev?.createdAt ?: now,
                         updatedAt = now,
+                        syncToAccount = prev?.syncToAccount ?: true,
                     )
                 }
+                // Keep local playlists that aren't in the remote feed yet (offline creations, newly
+                // created playlists whose library entry is delayed) instead of dropping them.
+                val localOnly = existing.filter { p ->
+                    !p.remote && (p.youtubeId == null || p.youtubeId.removePrefix("VL") !in remoteIds)
+                }
+                val mergedPlaylists = if (playlistsPage == null) existing else localOnly + mergedRemote
                 val mergedLiked = if (remoteSongs.isNotEmpty() || likedPage.isComplete) remoteSongs else state.library.likedSongs
                 state.library = state.library.copy(
                     likedSongs = mergedLiked,
-                    playlists = localOnly + mergedRemote,
+                    playlists = mergedPlaylists,
                     lastSyncedAt = now,
                 )
                 persistLibrary()
                 state.youtubePlaylists = mergedRemote
-                if (!silent) snackbar("YouTube Music library synced (${mergedLiked.size} liked songs, ${mergedRemote.size} playlists)")
+                if (!silent) snackbar(
+                    "YouTube Music library synced (${mergedLiked.size} liked songs, ${mergedRemote.size} playlists" +
+                        (if (pushedCount > 0) ", $pushedCount uploaded" else "") + ")",
+                )
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Throwable) {
