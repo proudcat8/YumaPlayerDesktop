@@ -294,26 +294,164 @@ object StreamResolver {
         "Accept-Language" to "en-US,en;q=0.9",
     )
 
+    /**
+     * Locate the yt-dlp executable without relying on the launching environment's PATH.
+     * Desktop launchers and systemd user sessions frequently omit ~/.local/bin, which is where
+     * pip --user / uv / the install script place yt-dlp. Returns the executable path or null.
+     */
+    internal fun findYtDlp(env: Map<String, String> = System.getenv()): String? {
+        val isWindows = System.getProperty("os.name").lowercase().contains("win")
+        val exeNames = if (isWindows) listOf("yt-dlp.exe", "yt-dlp") else listOf("yt-dlp")
+
+        fun executable(candidate: String?): String? {
+            if (candidate.isNullOrBlank()) return null
+            val direct = File(candidate)
+            if (direct.isFile && direct.canExecute()) return direct.absolutePath
+            return null
+        }
+
+        // Explicit overrides first.
+        for (key in listOf("YUMA_YTDLP", "YT_DLP_PATH", "YTDLP_PATH")) {
+            val value = env[key]?.trim()
+            if (value.isNullOrEmpty()) continue
+            executable(value)?.let { return it }
+            if (!value.contains('/') && !value.contains('\\')) {
+                findOnPath(value, env)?.let { return it }
+            }
+        }
+
+        for (name in exeNames) {
+            findOnPath(name, env)?.let { return it }
+        }
+
+        val home = env["HOME"] ?: System.getProperty("user.home").orEmpty()
+        val appDir = System.getProperty("compose.application.resources.dir")
+            ?: System.getProperty("user.dir")
+        val isMac = System.getProperty("os.name").lowercase().contains("mac")
+        val candidates = buildList {
+            if (home.isNotBlank()) {
+                add(File(home, ".local/bin/yt-dlp"))
+                add(File(home, ".local/bin/yt-dlp.exe"))
+                add(File(home, "bin/yt-dlp"))
+                add(File(home, "bin/yt-dlp.exe"))
+                add(File(home, ".cargo/bin/yt-dlp"))
+                add(File(home, "scoop/shims/yt-dlp.exe"))
+                add(File(home, "AppData/Local/Microsoft/WinGet/Links/yt-dlp.exe"))
+            }
+            env["LOCALAPPDATA"]?.takeIf { it.isNotBlank() }?.let { dir ->
+                add(File(dir, "Microsoft/WinGet/Links/yt-dlp.exe"))
+                add(File(dir, "Programs/yt-dlp/yt-dlp.exe"))
+                add(File(dir, "YumaPlayer/yt-dlp.exe"))
+                add(File(dir, "YumaPlayer/bin/yt-dlp.exe"))
+            }
+            env["APPDATA"]?.takeIf { it.isNotBlank() }?.let { dir ->
+                add(File(dir, "Python/Scripts/yt-dlp.exe"))
+            }
+            env["ProgramFiles"]?.takeIf { it.isNotBlank() }?.let { dir ->
+                add(File(dir, "yt-dlp/yt-dlp.exe"))
+            }
+            if (appDir.isNotBlank()) {
+                add(File(appDir, "yt-dlp"))
+                add(File(appDir, "yt-dlp.exe"))
+                add(File(appDir, "bin/yt-dlp"))
+                add(File(appDir, "bin/yt-dlp.exe"))
+            }
+            if (isWindows) {
+                add(File("C:/Program Files/yt-dlp/yt-dlp.exe"))
+                add(File("C:/yt-dlp/yt-dlp.exe"))
+            } else if (isMac) {
+                add(File("/opt/homebrew/bin/yt-dlp"))
+                add(File("/usr/local/bin/yt-dlp"))
+                add(File("/usr/bin/yt-dlp"))
+            } else {
+                add(File("/home/linuxbrew/.linuxbrew/bin/yt-dlp"))
+                add(File("/usr/local/bin/yt-dlp"))
+                add(File("/usr/bin/yt-dlp"))
+                add(File("/snap/bin/yt-dlp"))
+                add(File("/opt/yt-dlp/yt-dlp"))
+            }
+        }
+        return candidates.firstNotNullOfOrNull { executable(it.path) }
+    }
+
+    private fun findOnPath(name: String, env: Map<String, String> = System.getenv()): String? {
+        val pathVar = env["PATH"] ?: System.getenv("PATH") ?: return null
+        val sep = File.pathSeparatorChar
+        for (dir in pathVar.split(sep)) {
+            if (dir.isBlank()) continue
+            val candidate = File(dir, name)
+            if (candidate.isFile && candidate.canExecute()) return candidate.absolutePath
+        }
+        return null
+    }
+
+    /** PATH for child processes, enriched with the yt-dlp directory and standard user bins. */
+    private fun childEnvironment(ytDlp: String): Map<String, String> {
+        val env = ProcessBuilder().environment()
+        val current = env["PATH"].orEmpty()
+        val sep = File.pathSeparator
+        val extra = buildList {
+            File(ytDlp).parent?.let { add(it) }
+            System.getenv("HOME")?.let { home ->
+                add(File(home, ".local/bin").path)
+                add(File(home, "bin").path)
+            }
+            add("/usr/local/bin")
+            add("/usr/bin")
+            add("/bin")
+        }
+        val additions = extra.filter { it.isNotBlank() && !current.split(File.pathSeparatorChar).contains(it) }
+        if (additions.isNotEmpty()) {
+            env["PATH"] = (additions + current).filter { it.isNotBlank() }.joinToString(sep)
+        }
+        return env
+    }
+
     private suspend fun tryYtDlp(videoId: String): ResolvedStream? = withContext(Dispatchers.IO) {
         runCatching {
-            log("youtube: player clients failed, trying yt-dlp")
-            val process = ProcessBuilder(
-                "yt-dlp",
+            val binary = findYtDlp()
+            if (binary == null) {
+                log("yt-dlp: executable not found (install yt-dlp or set YUMA_YTDLP)")
+                return@runCatching null
+            }
+            log("youtube: player clients failed, trying yt-dlp ($binary)")
+            val builder = ProcessBuilder(
+                binary,
                 "-f", "bestaudio/best",
                 "-g",
                 "--no-playlist",
                 "--no-warnings",
+                "--no-progress",
                 "https://music.youtube.com/watch?v=$videoId",
-            ).redirectErrorStream(true).start()
+            ).redirectErrorStream(true)
+            runCatching { builder.environment().putAll(childEnvironment(binary)) }
+            val process = builder.start()
+            val output = StringBuilder()
+            val reader = Thread {
+                runCatching {
+                    process.inputStream.bufferedReader().use { br ->
+                        val buffer = CharArray(4096)
+                        while (true) {
+                            val read = br.read(buffer)
+                            if (read < 0) break
+                            output.append(buffer, 0, read)
+                        }
+                    }
+                }
+            }
+            reader.isDaemon = true
+            reader.start()
             val finished = process.waitFor(25, TimeUnit.SECONDS)
-            val output = process.inputStream.bufferedReader().readText()
             if (!finished) {
                 process.destroyForcibly()
+                log("yt-dlp: timed out resolving $videoId")
                 return@runCatching null
             }
-            val url = output.lineSequence().map { it.trim() }.firstOrNull { it.startsWith("http") }
+            reader.join(1000)
+            val text = output.toString()
+            val url = text.lineSequence().map { it.trim() }.firstOrNull { it.startsWith("http") }
             if (url.isNullOrBlank()) {
-                log("yt-dlp: no url (${output.take(160)})")
+                log("yt-dlp: no url (${text.take(160)})")
                 null
             } else {
                 log("yt-dlp: resolved $videoId")
