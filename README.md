@@ -156,6 +156,21 @@ Requires **Android 8.0+ (`minSdk 26`)**.
 
 ---
 
+## 💻 Desktop (Linux & Windows)
+
+This fork also ships a desktop companion built with Compose Multiplatform in [`desktop/`](desktop/README.md). It mirrors the Android onboarding, login/signup, Home, Search, Library, Stats, full player (queue, lyrics, equalizer, related), and Settings, and can restore an Android `.backup` or sync through a shared folder, WebDAV, or LAN.
+
+```bash
+./gradlew -p desktop :test
+./gradlew -p desktop createDistributable
+desktop/packaging/linux/install-local.sh   # user-local install + app menu entry
+desktop/packaging/linux/build-packages.sh  # tarball + .deb
+```
+
+It uses `mpv` and `yt-dlp` at runtime. See [`desktop/README.md`](desktop/README.md) for Windows notes, packaging, AUR, data paths, and current limitations.
+
+---
+
 ## 📥 Download
 
 <div align="center">
