@@ -47,6 +47,7 @@ import re.muwmix.yuma.R
 import re.muwmix.yuma.constants.EnableHapticFeedbackKey
 import re.muwmix.yuma.constants.FullPlayerTutorialCompletedKey
 import re.muwmix.yuma.playback.audio.AudioSignalPathState
+import re.muwmix.yuma.playback.video.YouTubeVideoSessions
 import re.muwmix.yuma.ui.component.FullPlayerTutorialStep
 import re.muwmix.yuma.ui.component.LikeBurstOverlay
 import re.muwmix.yuma.ui.component.LikeBurstState
@@ -218,11 +219,12 @@ fun UnifiedPlayerSheetV2(
 
         val backgroundGradient = rememberBackgroundGradient(state.gradientColor)
         val statusBarTopPx = WindowInsets.statusBars.getTop(density).toFloat()
+        val currentIsImmersiveEnabled by rememberUpdatedState(state.isImmersiveEnabled)
         val coverMorphState = rememberCoverMorphState(
             isPlaying = state.isPlaying,
             isReady = state.isReady,
-            isImmersive = { state.isImmersiveEnabled },
-            expansionFraction = { motionScope.expansionFraction.value },
+            isImmersive = remember { { currentIsImmersiveEnabled } },
+            expansionFraction = remember(motionScope) { { motionScope.expansionFraction.value } },
             collapsedYProvider = remember(motionScope, dropState, density) {
                 { motionScope.collapsedY + with(density) { dropState.slideOffset.toPx() } }
             },
@@ -288,7 +290,24 @@ fun UnifiedPlayerSheetV2(
                                     motionScope.queueFractionProvider() <= 0.80f))
             }
         }
-        val sharedCanvasController = if (isCanvasPlayerMounted) {
+        var shouldKeepCanvasController by remember {
+            mutableStateOf(isCanvasPlayerMounted)
+        }
+        LaunchedEffect(isCanvasPlayerMounted, canvasState.isCanvasEnabled) {
+            when {
+                !canvasState.isCanvasEnabled -> {
+                    shouldKeepCanvasController = false
+                }
+                isCanvasPlayerMounted -> {
+                    shouldKeepCanvasController = true
+                }
+                shouldKeepCanvasController -> {
+                    delay(45_000L)
+                    shouldKeepCanvasController = false
+                }
+            }
+        }
+        val sharedCanvasController = if (shouldKeepCanvasController && canvasState.isCanvasEnabled) {
             rememberCanvasPlaybackController(
                 primaryUrl = if (isCanvasHostActive) canvasState.primaryUrl else null,
                 fallbackUrl = if (isCanvasHostActive) canvasState.fallbackUrl else null,
@@ -299,8 +318,16 @@ fun UnifiedPlayerSheetV2(
         }
 
         val canvasGlassState = rememberGlassState()
-        LaunchedEffect(state.trackUrl) {
+        LaunchedEffect(state.trackUrl, hasVideoCandidate, isCanvasHostActive) {
             canvasGlassState.discard()
+        }
+        val activeVideoFailed by remember {
+            derivedStateOf { YouTubeVideoSessions.showing?.let { it.failures > 0 } == true }
+        }
+        LaunchedEffect(activeVideoFailed) {
+            if (activeVideoFailed) {
+                canvasGlassState.discard()
+            }
         }
         val ambientColors = rememberAmbientColors()
 
