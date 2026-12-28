@@ -28,6 +28,7 @@ The packaged app image ships its own Java runtime. GTK 3, X11 libraries, ALSA/Pu
 - Build on Windows with JDK 21 (required for `jpackage` MSI/EXE output).
 - Put `mpv.exe` and `yt-dlp.exe` on `PATH` (and `ffmpeg.exe` for best audio-merging support).
 - Build the app image with `.\gradlew.bat -p desktop createDistributable`, or MSI/EXE with `packageMsi` / `packageExe` (requires [WiX Toolset 3](https://wixtoolset.org/)).
+- The GitHub Actions workflow [`.github/workflows/desktop.yml`](../.github/workflows/desktop.yml) builds and uploads Linux (tarball + `.deb`) and Windows (portable `.zip` + `.msi`) artifacts on every push that touches the desktop app, and can also be started manually with **workflow_dispatch**.
 
 ## Build
 
