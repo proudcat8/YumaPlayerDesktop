@@ -87,6 +87,8 @@ class AppController {
     private var lastHistoryTickNs: Long = 0L
 
     private var searchJob: Job? = null
+    private var suggestionJob: Job? = null
+    private var searchRequestId = 0
     private var spotifyCodeDeferred: CompletableDeferred<String>? = null
     private var sleepJob: Job? = null
 
@@ -583,16 +585,83 @@ class AppController {
     fun onSearchQueryChanged(query: String) {
         state.searchQuery = query
         searchJob?.cancel()
-        if (query.isBlank()) {
+        suggestionJob?.cancel()
+        val requestId = ++searchRequestId
+        val trimmed = query.trim()
+        if (trimmed.isEmpty()) {
             state.searchSuggestions = emptyList()
+            state.searchResults = emptyList()
+            state.searchError = null
+            state.searchContinuation = null
+            state.searchLoading = false
             return
         }
-        searchJob = scope.launch {
-            delay(200)
+        // Live search-as-you-type: clear stale results and show progress immediately.
+        state.searchSuggestions = emptyList()
+        state.searchError = null
+        state.searchResults = emptyList()
+        state.searchContinuation = null
+        state.searchLoading = true
+        val filterName = state.searchFilter.ifBlank { "ALL" }
+        suggestionJob = scope.launch {
+            delay(140)
             val suggestions = withContext(Dispatchers.IO) {
-                runCatching { YouTube.searchSuggestions(query).getOrNull() }.getOrNull()
+                runCatching { YouTube.searchSuggestions(trimmed).getOrNull() }.getOrNull()
             }
-            state.searchSuggestions = suggestions?.queries.orEmpty().take(10)
+            if (requestId == searchRequestId && state.searchQuery.trim() == trimmed) {
+                state.searchSuggestions = suggestions?.queries.orEmpty().take(10)
+            }
+        }
+        searchJob = scope.launch(Dispatchers.Main) {
+            delay(320)
+            executeSearch(trimmed, filterName, requestId)
+        }
+    }
+
+    fun clearSearch() {
+        searchJob?.cancel()
+        suggestionJob?.cancel()
+        searchRequestId++
+        state.searchQuery = ""
+        state.searchSuggestions = emptyList()
+        state.searchResults = emptyList()
+        state.searchError = null
+        state.searchContinuation = null
+        state.searchLoading = false
+    }
+
+    private suspend fun executeSearch(q: String, filterName: String, requestId: Int) {
+        try {
+            val filter = filterFor(filterName)
+            val result = withContext(Dispatchers.IO) {
+                YouTube.search(q, filter = filter).getOrThrow()
+            }
+            if (requestId != searchRequestId) return
+            state.searchResults = applyContentFilters(result.items)
+            state.searchContinuation = result.continuation
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Throwable) {
+            if (requestId != searchRequestId) return
+            state.searchError = e.message ?: "Search failed"
+            state.searchResults = emptyList()
+            state.searchContinuation = null
+        } finally {
+            if (requestId == searchRequestId) state.searchLoading = false
+        }
+    }
+
+    private fun launchSearch(q: String, filterName: String, delayMs: Long, recordRecent: Boolean) {
+        searchJob?.cancel()
+        val requestId = ++searchRequestId
+        state.searchError = null
+        state.searchResults = emptyList()
+        state.searchContinuation = null
+        state.searchLoading = true
+        if (recordRecent) addRecentSearch(q)
+        searchJob = scope.launch(Dispatchers.Main) {
+            if (delayMs > 0) delay(delayMs)
+            executeSearch(q, filterName, requestId)
         }
     }
 
@@ -628,55 +697,41 @@ class AppController {
     fun submitSearch(query: String = state.searchQuery) {
         val q = query.trim()
         if (q.isBlank()) return
+        suggestionJob?.cancel()
         state.searchQuery = q
         state.searchSuggestions = emptyList()
         state.searchFilter = state.searchFilter.ifBlank { "ALL" }
-        addRecentSearch(q)
-        searchJob?.cancel()
-        searchJob = scope.launch(Dispatchers.Main) {
-            state.searchLoading = true
-            state.searchError = null
-            try {
-                val filter = filterFor(state.searchFilter)
-                val result = withContext(Dispatchers.IO) {
-                    YouTube.search(q, filter = filter).getOrThrow()
-                }
-                state.searchResults = applyContentFilters(result.items)
-                state.searchContinuation = result.continuation
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Throwable) {
-                state.searchError = e.message ?: "Search failed"
-                state.searchResults = emptyList()
-                state.searchContinuation = null
-            } finally {
-                state.searchLoading = false
-            }
-        }
+        launchSearch(q, state.searchFilter, delayMs = 0, recordRecent = true)
     }
 
     fun setSearchFilter(filter: String) {
         state.searchFilter = filter
-        if (state.searchQuery.isNotBlank()) submitSearch(state.searchQuery)
+        if (state.searchQuery.isNotBlank()) {
+            suggestionJob?.cancel()
+            state.searchSuggestions = emptyList()
+            launchSearch(state.searchQuery.trim(), filter, delayMs = 0, recordRecent = false)
+        }
     }
 
     fun loadMoreSearch() {
         val continuation = state.searchContinuation ?: return
         if (state.searchLoading) return
+        val requestId = searchRequestId
         scope.launch(Dispatchers.Main) {
             state.searchLoading = true
             try {
                 val result = withContext(Dispatchers.IO) {
                     YouTube.searchContinuation(continuation).getOrThrow()
                 }
+                if (requestId != searchRequestId) return@launch
                 state.searchResults = state.searchResults + applyContentFilters(result.items)
                 state.searchContinuation = result.continuation
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Throwable) {
-                snackbar("Could not load more: ${e.message}")
+                if (requestId == searchRequestId) snackbar("Could not load more: ${e.message}")
             } finally {
-                state.searchLoading = false
+                if (requestId == searchRequestId) state.searchLoading = false
             }
         }
     }

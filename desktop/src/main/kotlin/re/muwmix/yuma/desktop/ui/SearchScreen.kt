@@ -133,12 +133,7 @@ fun SearchScreen(controller: AppController) {
             }
             if (state.searchQuery.isNotEmpty()) {
                 IconButton(
-                    onClick = {
-                        controller.onSearchQueryChanged("")
-                        state.searchResults = emptyList()
-                        state.searchError = null
-                        state.searchContinuation = null
-                    },
+                    onClick = { controller.clearSearch() },
                     modifier = Modifier.size(32.dp),
                 ) {
                     Icon(Icons.Rounded.Close, contentDescription = "Clear", tint = palette.textSecondary, modifier = Modifier.size(18.dp))
