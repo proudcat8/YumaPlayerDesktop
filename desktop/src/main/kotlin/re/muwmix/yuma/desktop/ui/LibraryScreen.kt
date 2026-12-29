@@ -41,6 +41,7 @@ import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.PlaylistAdd
+import androidx.compose.material.icons.rounded.QueueMusic
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Restore
 import androidx.compose.material3.DropdownMenu
@@ -179,32 +180,181 @@ private fun PlaylistsTab(controller: AppController) {
         return
     }
 
-    LazyVerticalGrid(
-        columns = GridCells.Adaptive(minSize = 184.dp),
-        modifier = Modifier.fillMaxSize(),
+    if (state.settings.gridView) {
+        LazyVerticalGrid(
+            columns = GridCells.Adaptive(minSize = 184.dp),
+            modifier = Modifier.fillMaxSize(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+            contentPadding = PaddingValues(bottom = 24.dp),
+        ) {
+            item(key = "liked-songs") {
+                SpecialLibraryCard(
+                    title = "Liked Songs",
+                    subtitle = Fmt.pluralize(state.likedSongs.size, "song"),
+                    icon = Icons.Rounded.Favorite,
+                    gradient = palette.gradientPrimary,
+                    onClick = { state.library.let { } ; controller.openLikedTabTrigger() },
+                    onPlay = {
+                        if (state.likedSongs.isNotEmpty()) controller.playSongs(state.likedSongs, 0)
+                        else controller.snackbar("Like some songs first")
+                    },
+                )
+            }
+            items(all, key = { it.id }) { playlist ->
+                PlaylistGridCard(playlist, controller)
+            }
+            item(key = "new-playlist") {
+                NewPlaylistCard(onClick = { state.showCreatePlaylist = true })
+            }
+        }
+    } else {
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+            contentPadding = PaddingValues(bottom = 24.dp),
+        ) {
+            item(key = "liked-songs") {
+                PlaylistListRow(
+                    title = "Liked Songs",
+                    subtitle = Fmt.pluralize(state.likedSongs.size, "song"),
+                    thumbnail = state.likedSongs.firstOrNull()?.thumbnail,
+                    placeholderIcon = Icons.Rounded.Favorite,
+                    onClick = { controller.openLikedTabTrigger() },
+                    onPlay = {
+                        if (state.likedSongs.isNotEmpty()) controller.playSongs(state.likedSongs, 0)
+                        else controller.snackbar("Like some songs first")
+                    },
+                )
+            }
+            items(all, key = { it.id }) { playlist ->
+                PlaylistListRow(
+                    title = playlist.title,
+                    subtitle = buildString {
+                        append(Fmt.pluralize(playlist.songs.size, "song"))
+                        if (playlist.remote) append(" • Synced")
+                    },
+                    thumbnail = playlist.thumbnail,
+                    placeholderIcon = Icons.Rounded.QueueMusic,
+                    onClick = { controller.openDetail(DetailRoute.LocalPlaylistDetail(playlist.id)) },
+                    onPlay = {
+                        if (playlist.remote && playlist.youtubeId != null && playlist.songs.isEmpty()) {
+                            controller.playYouTubePlaylist(playlist.youtubeId)
+                        } else if (playlist.songs.isNotEmpty()) {
+                            controller.playSongs(playlist.songs, 0)
+                        } else {
+                            controller.openDetail(DetailRoute.LocalPlaylistDetail(playlist.id))
+                        }
+                    },
+                    trailing = {
+                        Box {
+                            var menuOpen by remember { mutableStateOf(false) }
+                            IconButton(onClick = { menuOpen = true }, modifier = Modifier.size(34.dp)) {
+                                Icon(Icons.Rounded.MoreVert, contentDescription = "Playlist options", tint = palette.textSecondary, modifier = Modifier.size(19.dp))
+                            }
+                            DropdownMenu(
+                                expanded = menuOpen,
+                                onDismissRequest = { menuOpen = false },
+                                containerColor = palette.surfaceHigh,
+                            ) {
+                                if (!playlist.remote) {
+                                    DropdownMenuItem(
+                                        text = { Text("Rename", color = palette.textPrimary) },
+                                        leadingIcon = { Icon(Icons.Rounded.Edit, null, tint = palette.textSecondary) },
+                                        onClick = {
+                                            menuOpen = false
+                                            controller.state.renamePlaylist = playlist
+                                        },
+                                    )
+                                }
+                                DropdownMenuItem(
+                                    text = { Text(if (playlist.remote) "Remove from Yuma" else "Delete", color = palette.error) },
+                                    leadingIcon = { Icon(Icons.Rounded.Delete, null, tint = palette.error) },
+                                    onClick = {
+                                        menuOpen = false
+                                        controller.deletePlaylist(playlist.id)
+                                    },
+                                )
+                            }
+                        }
+                    },
+                )
+            }
+            item(key = "new-playlist") {
+                PlaylistListRow(
+                    title = "New playlist",
+                    subtitle = "Create a playlist and add songs from anywhere",
+                    thumbnail = null,
+                    placeholderIcon = Icons.Rounded.Add,
+                    onClick = { state.showCreatePlaylist = true },
+                    onPlay = null,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun PlaylistListRow(
+    title: String,
+    subtitle: String,
+    thumbnail: String?,
+    placeholderIcon: androidx.compose.ui.graphics.vector.ImageVector,
+    onClick: () -> Unit,
+    onPlay: (() -> Unit)?,
+    trailing: (@Composable () -> Unit)? = null,
+) {
+    val palette = LocalYumaPalette.current
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(16.dp))
+            .background(palette.surface)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 10.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-        contentPadding = PaddingValues(bottom = 24.dp),
     ) {
-        item(key = "liked-songs") {
-            SpecialLibraryCard(
-                title = "Liked Songs",
-                subtitle = Fmt.pluralize(state.likedSongs.size, "song"),
-                icon = Icons.Rounded.Favorite,
-                gradient = Brush.linearGradient(listOf(Color(0xFFF26B7A), Color(0xFFB18CFF))),
-                onClick = { state.library.let { } ; controller.openLikedTabTrigger() },
-                onPlay = {
-                    if (state.likedSongs.isNotEmpty()) controller.playSongs(state.likedSongs, 0)
-                    else controller.snackbar("Like some songs first")
-                },
+        if (thumbnail != null) {
+            Artwork(url = thumbnail, size = 48.dp, shape = RoundedCornerShape(12.dp))
+        } else {
+            Box(
+                modifier = Modifier.size(48.dp).clip(RoundedCornerShape(12.dp)).background(palette.surfaceHigh),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(placeholderIcon, contentDescription = null, tint = palette.textSecondary, modifier = Modifier.size(22.dp))
+            }
+        }
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                title,
+                style = MaterialTheme.typography.bodyLarge,
+                color = palette.textPrimary,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                subtitle,
+                style = MaterialTheme.typography.bodySmall,
+                color = palette.textSecondary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
         }
-        items(all, key = { it.id }) { playlist ->
-            PlaylistGridCard(playlist, controller)
+        if (onPlay != null) {
+            Box(
+                modifier = Modifier
+                    .size(34.dp)
+                    .clip(CircleShape)
+                    .background(palette.primary.copy(alpha = 0.16f))
+                    .clickable(onClick = onPlay),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(Icons.Rounded.PlayArrow, contentDescription = "Play", tint = palette.primary, modifier = Modifier.size(20.dp))
+            }
         }
-        item(key = "new-playlist") {
-            NewPlaylistCard(onClick = { state.showCreatePlaylist = true })
-        }
+        trailing?.invoke()
     }
 }
 

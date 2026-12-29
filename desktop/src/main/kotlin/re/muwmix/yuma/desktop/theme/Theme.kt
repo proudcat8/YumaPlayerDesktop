@@ -214,6 +214,7 @@ private val DarkPalette = buildPalette(dark = true, seed = null)
 private val LightPalette = buildPalette(dark = false, seed = null)
 
 val LocalYumaPalette = staticCompositionLocalOf { DarkPalette }
+val LocalAnimationsEnabled = staticCompositionLocalOf { true }
 
 object YumaThemeColors {
     val palette: YumaPalette
@@ -263,6 +264,7 @@ private val AppShapes = Shapes(
 fun YumaDesktopTheme(
     darkTheme: Boolean = true,
     accentSeed: Color? = null,
+    animationsEnabled: Boolean = true,
     content: @Composable () -> Unit,
 ) {
     val palette = remember(darkTheme, accentSeed) { buildPalette(darkTheme, accentSeed) }
@@ -328,7 +330,10 @@ fun YumaDesktopTheme(
         )
     }
 
-    CompositionLocalProvider(LocalYumaPalette provides palette) {
+    CompositionLocalProvider(
+        LocalYumaPalette provides palette,
+        LocalAnimationsEnabled provides animationsEnabled,
+    ) {
         MaterialTheme(colorScheme = scheme, typography = AppTypography, shapes = AppShapes, content = content)
     }
 }

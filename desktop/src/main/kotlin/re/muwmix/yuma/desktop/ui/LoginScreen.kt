@@ -5,6 +5,10 @@
 package re.muwmix.yuma.desktop.ui
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -46,12 +50,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import re.muwmix.yuma.desktop.state.AppController
+import re.muwmix.yuma.desktop.theme.LocalAnimationsEnabled
 import re.muwmix.yuma.desktop.theme.LocalYumaPalette
 import re.muwmix.yuma.desktop.theme.PoppinsFamily
 
 @Composable
 fun LoginScreen(controller: AppController) {
     val palette = LocalYumaPalette.current
+    val animations = LocalAnimationsEnabled.current
     val state = controller.state
 
     Box(
@@ -187,7 +193,11 @@ fun LoginScreen(controller: AppController) {
                     onClick = { state.showPasteCookie = true },
                 )
 
-                AnimatedVisibility(visible = !state.loginError.isNullOrBlank()) {
+                AnimatedVisibility(
+                    visible = !state.loginError.isNullOrBlank(),
+                    enter = if (animations) fadeIn() else EnterTransition.None,
+                    exit = if (animations) fadeOut() else ExitTransition.None,
+                ) {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()

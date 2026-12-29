@@ -5,6 +5,8 @@
 package re.muwmix.yuma.desktop.ui
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
@@ -822,6 +824,7 @@ private fun SleepTimerDialog(controller: AppController) {
 fun YumaSnackbarHost(controller: AppController) {
     val state = controller.state
     val palette = LocalYumaPalette.current
+    val animations = re.muwmix.yuma.desktop.theme.LocalAnimationsEnabled.current
     val message = state.snackbar
 
     Box(
@@ -830,8 +833,8 @@ fun YumaSnackbarHost(controller: AppController) {
     ) {
         AnimatedVisibility(
             visible = message != null,
-            enter = fadeIn() + slideInVertically { it / 2 },
-            exit = fadeOut() + slideOutVertically { it / 2 },
+            enter = if (animations) fadeIn() + slideInVertically { it / 2 } else EnterTransition.None,
+            exit = if (animations) fadeOut() + slideOutVertically { it / 2 } else ExitTransition.None,
         ) {
             val text = message.orEmpty()
             Surface(

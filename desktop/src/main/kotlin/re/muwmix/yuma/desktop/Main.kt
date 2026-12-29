@@ -120,7 +120,11 @@ fun main() = application {
             }
         }
 
-        YumaDesktopTheme(darkTheme = darkTheme, accentSeed = accentSeed) {
+        YumaDesktopTheme(
+            darkTheme = darkTheme,
+            accentSeed = accentSeed,
+            animationsEnabled = state.settings.animationsEnabled,
+        ) {
             val palette = LocalYumaPalette.current
             Box(modifier = Modifier.fillMaxSize().background(palette.background)) {
                 when {

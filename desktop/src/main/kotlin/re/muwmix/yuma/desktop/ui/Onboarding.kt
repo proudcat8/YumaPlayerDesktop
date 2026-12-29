@@ -71,6 +71,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import re.muwmix.yuma.desktop.state.AppController
+import re.muwmix.yuma.desktop.theme.LocalAnimationsEnabled
 import re.muwmix.yuma.desktop.theme.LocalYumaPalette
 import re.muwmix.yuma.desktop.theme.PoppinsFamily
 import re.muwmix.yuma.desktop.theme.YumaPalette
@@ -86,17 +87,17 @@ private data class OnboardingPage(
 private val pages = listOf(
     OnboardingPage(
         title = "Welcome to Yuma",
-        subtitle = "Set up playback, local music, and update permissions before you start listening.",
+        subtitle = "Set up playback, appearance and sync before you start listening.",
         icon = Icons.Rounded.Headphones,
     ),
     OnboardingPage(
         title = "Review permissions",
-        subtitle = "Grant only what you want now. You can continue and allow permissions later.",
+        subtitle = "Yuma runs with your normal desktop account. No extra prompts are needed.",
         icon = Icons.Rounded.Shield,
     ),
     OnboardingPage(
         title = "Make it yours",
-        subtitle = "Choose your theme, background, and primary music source.",
+        subtitle = "Choose your theme, artwork accents and playback quality.",
         icon = Icons.Rounded.ColorLens,
     ),
     OnboardingPage(
@@ -109,6 +110,7 @@ private val pages = listOf(
 @Composable
 fun OnboardingScreen(controller: AppController) {
     val palette = LocalYumaPalette.current
+    val animations = LocalAnimationsEnabled.current
     val pagerState = rememberPagerState(initialPage = 0, pageCount = { pages.size })
     val scope = rememberCoroutineScope()
     val page = pages[pagerState.currentPage]
@@ -254,7 +256,10 @@ fun OnboardingScreen(controller: AppController) {
                     GhostButton(
                         text = "Back",
                         onClick = {
-                            scope.launch { pagerState.animateScrollToPage(pagerState.currentPage - 1) }
+                            scope.launch {
+                                val target = pagerState.currentPage - 1
+                                if (animations) pagerState.animateScrollToPage(target) else pagerState.scrollToPage(target)
+                            }
                         },
                     )
                 } else {
@@ -276,7 +281,11 @@ fun OnboardingScreen(controller: AppController) {
                                 .size(width = if (selected) 22.dp else 8.dp, height = 8.dp)
                                 .clip(CircleShape)
                                 .background(if (selected) palette.primary else palette.surfaceHigher)
-                                .clickable { scope.launch { pagerState.animateScrollToPage(i) } },
+                                .clickable {
+                                    scope.launch {
+                                        if (animations) pagerState.animateScrollToPage(i) else pagerState.scrollToPage(i)
+                                    }
+                                },
                         )
                     }
                 }
@@ -290,7 +299,10 @@ fun OnboardingScreen(controller: AppController) {
                     icon = if (pagerState.currentPage == 3) Icons.Rounded.Check else null,
                     onClick = {
                         if (pagerState.currentPage < pages.lastIndex) {
-                            scope.launch { pagerState.animateScrollToPage(pagerState.currentPage + 1) }
+                            scope.launch {
+                                val target = pagerState.currentPage + 1
+                                if (animations) pagerState.animateScrollToPage(target) else pagerState.scrollToPage(target)
+                            }
                         } else {
                             controller.completeOnboarding()
                         }
@@ -475,23 +487,12 @@ private fun CustomizationContent(controller: AppController, palette: YumaPalette
             Spacer(Modifier.height(10.dp))
             ToggleRow(
                 title = "Dynamic color accents",
-                subtitle = "Use expressive lavender and coral tones across the app",
+                subtitle = "Match buttons and highlights to the current song artwork",
                 checked = settings.dynamicColor,
                 onCheckedChange = { checked -> controller.updateSettings { it.copy(dynamicColor = checked) } },
             )
         }
-        OnboardingCard(title = "Playback source") {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf("youtube" to "YouTube Music", "spotify" to "Spotify").forEach { (value, label) ->
-                    YumaChip(
-                        label = label,
-                        selected = settings.primarySource == value,
-                        onClick = { controller.updateSettings { it.copy(primarySource = value) } },
-                        modifier = Modifier.weight(1f),
-                    )
-                }
-            }
-            Spacer(Modifier.height(12.dp))
+        OnboardingCard(title = "Playback") {
             ToggleRow(
                 title = "Lossless streaming",
                 subtitle = "Prefer FLAC / Hi-Res sources when available",
