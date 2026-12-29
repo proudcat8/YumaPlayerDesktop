@@ -417,7 +417,10 @@ object StreamResolver {
             log("youtube: player clients failed, trying yt-dlp ($binary)")
             val builder = ProcessBuilder(
                 binary,
-                "-f", "bestaudio/best",
+                // Prefer HLS audio: direct HTTPS audio URLs from the default client
+                // currently return 403 when fetched outside yt-dlp, while the HLS
+                // manifest plays cleanly in mpv.
+                "-f", "bestaudio[protocol^=m3u8]/bestaudio/best",
                 "-g",
                 "--no-playlist",
                 "--no-warnings",
