@@ -87,6 +87,7 @@ class MpvPlayer(
         add("--no-video")
         add("--idle=yes")
         add("--no-terminal")
+        add("--curl-http-version=1.1")
         add("--input-ipc-server=$path")
         add("--volume=$initialVolume")
         add("--gapless-audio=yes")
