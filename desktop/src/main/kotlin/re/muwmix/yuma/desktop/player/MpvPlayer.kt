@@ -87,7 +87,6 @@ class MpvPlayer(
         add("--no-video")
         add("--idle=yes")
         add("--no-terminal")
-        add("--curl-http-version=1.1")
         add("--input-ipc-server=$path")
         add("--volume=$initialVolume")
         add("--gapless-audio=yes")
@@ -257,6 +256,7 @@ class MpvPlayer(
             val commandArray = buildJsonArray {
                 args.forEach { arg ->
                     when (arg) {
+                        is JsonElement -> add(arg)
                         is Number -> add(JsonPrimitive(arg))
                         is Boolean -> add(JsonPrimitive(arg))
                         else -> add(JsonPrimitive(arg.toString()))
