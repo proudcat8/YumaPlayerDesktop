@@ -211,7 +211,7 @@ fun PrimaryButton(
     loading: Boolean = false,
 ) {
     val palette = LocalYumaPalette.current
-    val shape = RoundedCornerShape(14.dp)
+    val shape = CircleShape
     Box(
         modifier = modifier
             .height(46.dp)
@@ -253,13 +253,12 @@ fun SecondaryButton(
     enabled: Boolean = true,
 ) {
     val palette = LocalYumaPalette.current
-    val shape = RoundedCornerShape(14.dp)
+    val shape = CircleShape
     Row(
         modifier = modifier
             .height(46.dp)
             .clip(shape)
             .background(palette.surfaceHigh)
-            .border(1.dp, palette.divider, shape)
             .clickable(enabled = enabled, onClick = onClick)
             .padding(horizontal = 20.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -288,7 +287,7 @@ fun GhostButton(
 ) {
     Row(
         modifier = modifier
-            .clip(RoundedCornerShape(12.dp))
+            .clip(CircleShape)
             .clickable(enabled = enabled, onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -344,7 +343,6 @@ fun YumaChip(
         modifier = modifier,
         shape = CircleShape,
         color = if (selected) palette.primary else palette.surfaceHigh,
-        border = if (selected) null else BorderStroke(1.dp, palette.divider),
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 15.dp, vertical = 8.dp),

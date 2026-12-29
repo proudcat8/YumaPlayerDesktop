@@ -13,6 +13,7 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -48,6 +49,8 @@ val LyricsFamily: FontFamily = runCatching {
     )
 }.getOrElse { FontFamily.SansSerif }
 
+val DefaultThemeColor = Color(0xFFED5564)
+
 @Immutable
 data class YumaPalette(
     val background: Color,
@@ -73,53 +76,142 @@ data class YumaPalette(
     val isDark: Boolean,
 )
 
-private val DarkPalette = YumaPalette(
-    background = Color(0xFF08080C),
-    backgroundElevated = Color(0xFF0E0E15),
-    surface = Color(0xFF14141D),
-    surfaceHigh = Color(0xFF1C1C28),
-    surfaceHigher = Color(0xFF252533),
-    glass = Color(0xB31A1A26),
-    glassBorder = Color(0x26FFFFFF),
-    primary = Color(0xFFF26B7A),
-    onPrimary = Color(0xFF2B050B),
-    secondary = Color(0xFFFFB4BE),
-    tertiary = Color(0xFFA99CFF),
-    accent = Color(0xFF6FE3F2),
-    textPrimary = Color(0xFFF4F3F8),
-    textSecondary = Color(0xB8F4F3F8),
-    textTertiary = Color(0x80F4F3F8),
-    success = Color(0xFF6EE7A8),
-    error = Color(0xFFFF7A86),
-    divider = Color(0x1FFFFFFF),
-    gradientPrimary = Brush.linearGradient(listOf(Color(0xFFF26B7A), Color(0xFFFF9C7A), Color(0xFFB18CFF))),
-    gradientHero = Brush.linearGradient(listOf(Color(0xFF2B1624), Color(0xFF0E0E15), Color(0xFF08080C))),
-    isDark = true,
+private fun rgbToHsl(color: Color): FloatArray {
+    val r = color.red
+    val g = color.green
+    val b = color.blue
+    val max = maxOf(r, g, b)
+    val min = minOf(r, g, b)
+    val lightness = (max + min) / 2f
+    if (max == min) return floatArrayOf(0f, 0f, lightness)
+    val delta = max - min
+    val saturation = if (lightness > 0.5f) delta / (2f - max - min) else delta / (max + min)
+    val hue = when (max) {
+        r -> ((g - b) / delta + if (g < b) 6f else 0f) / 6f
+        g -> ((b - r) / delta + 2f) / 6f
+        else -> ((r - g) / delta + 4f) / 6f
+    }
+    return floatArrayOf(hue, saturation, lightness)
+}
+
+private fun hslToColor(hue: Float, saturation: Float, lightness: Float): Color {
+    val h = ((hue % 1f) + 1f) % 1f
+    val s = saturation.coerceIn(0f, 1f)
+    val l = lightness.coerceIn(0f, 1f)
+    if (s == 0f) return Color(l, l, l)
+    val q = if (l < 0.5f) l * (1f + s) else l + s - l * s
+    val p = 2f * l - q
+    fun channel(offset: Float): Float {
+        var t = h + offset
+        if (t < 0f) t += 1f
+        if (t > 1f) t -= 1f
+        return when {
+            t < 1f / 6f -> p + (q - p) * 6f * t
+            t < 1f / 2f -> q
+            t < 2f / 3f -> p + (q - p) * (2f / 3f - t) * 6f
+            else -> p
+        }
+    }
+    return Color(channel(1f / 3f), channel(0f), channel(-1f / 3f))
+}
+
+private fun mixColors(a: Color, b: Color, t: Float): Color = Color(
+    red = a.red * (1f - t) + b.red * t,
+    green = a.green * (1f - t) + b.green * t,
+    blue = a.blue * (1f - t) + b.blue * t,
+    alpha = a.alpha * (1f - t) + b.alpha * t,
 )
 
-private val LightPalette = YumaPalette(
-    background = Color(0xFFF7F5FA),
-    backgroundElevated = Color(0xFFFFFFFF),
-    surface = Color(0xFFFFFFFF),
-    surfaceHigh = Color(0xFFF0EDF5),
-    surfaceHigher = Color(0xFFE7E2F0),
-    glass = Color(0xD9FFFFFF),
-    glassBorder = Color(0x1F2B1830),
-    primary = Color(0xFFB3384D),
-    onPrimary = Color(0xFFFFFFFF),
-    secondary = Color(0xFF8B4A56),
-    tertiary = Color(0xFF6A57C8),
-    accent = Color(0xFF137C8B),
-    textPrimary = Color(0xFF17141D),
-    textSecondary = Color(0xB317141D),
-    textTertiary = Color(0x8017141D),
-    success = Color(0xFF1B8A57),
-    error = Color(0xFFBA1A1A),
-    divider = Color(0x1F17141D),
-    gradientPrimary = Brush.linearGradient(listOf(Color(0xFFB3384D), Color(0xFFE06B55), Color(0xFF6A57C8))),
-    gradientHero = Brush.linearGradient(listOf(Color(0xFFFFE1E6), Color(0xFFF7F5FA), Color(0xFFF7F5FA))),
-    isDark = false,
-)
+private fun sanitizeAccent(seed: Color?): Color {
+    if (seed == null || seed.alpha < 0.5f) return DefaultThemeColor
+    val hsl = rgbToHsl(seed)
+    if (hsl[1] < 0.16f || hsl[2] < 0.08f || hsl[2] > 0.95f) return DefaultThemeColor
+    return seed
+}
+
+private fun buildPalette(dark: Boolean, seed: Color?): YumaPalette {
+    val accent = sanitizeAccent(seed)
+    val hsl = rgbToHsl(accent)
+    val hue = hsl[0]
+    val rawSat = hsl[1]
+
+    if (dark) {
+        val primary = hslToColor(hue, rawSat.coerceIn(0.52f, 0.78f), 0.62f)
+        val primaryBright = hslToColor(hue, rawSat.coerceIn(0.5f, 0.76f), 0.69f)
+        val secondary = hslToColor(hue - 0.04f, rawSat.coerceIn(0.38f, 0.65f), 0.76f)
+        val tertiary = hslToColor(hue + 0.08f, rawSat.coerceIn(0.32f, 0.6f), 0.72f)
+        val background = Color(0xFF0A0A0B)
+        val backgroundElevated = Color(0xFF111113)
+        val surface = Color(0xFF161618)
+        val surfaceHigh = Color(0xFF1F1F22)
+        val surfaceHigher = Color(0xFF2A2A2E)
+        val textPrimary = Color(0xFFF5F4F3)
+        return YumaPalette(
+            background = background,
+            backgroundElevated = backgroundElevated,
+            surface = surface,
+            surfaceHigh = surfaceHigh,
+            surfaceHigher = surfaceHigher,
+            glass = Color(0xCC18181B),
+            glassBorder = Color(0x1FFFFFFF),
+            primary = primary,
+            onPrimary = Color.White,
+            secondary = secondary,
+            tertiary = tertiary,
+            accent = primaryBright,
+            textPrimary = textPrimary,
+            textSecondary = textPrimary.copy(alpha = 0.72f),
+            textTertiary = textPrimary.copy(alpha = 0.5f),
+            success = Color(0xFF6EE7A8),
+            error = Color(0xFFFF7A86),
+            divider = Color(0x1AFFFFFF),
+            gradientPrimary = Brush.linearGradient(listOf(primary, primaryBright)),
+            gradientHero = Brush.linearGradient(
+                listOf(mixColors(backgroundElevated, primary, 0.14f), backgroundElevated, background),
+            ),
+            isDark = true,
+        )
+    }
+
+    val primary = hslToColor(hue, rawSat.coerceIn(0.55f, 0.82f) * 0.88f, 0.44f)
+    val primaryBright = hslToColor(hue, rawSat.coerceIn(0.55f, 0.8f) * 0.85f, 0.5f)
+    val secondary = hslToColor(hue - 0.04f, rawSat.coerceIn(0.4f, 0.65f) * 0.8f, 0.38f)
+    val tertiary = hslToColor(hue + 0.08f, rawSat.coerceIn(0.35f, 0.6f) * 0.8f, 0.4f)
+    val background = Color(0xFFF5F4F2)
+    val backgroundElevated = Color(0xFFFFFFFF)
+    val surface = Color(0xFFFFFFFF)
+    val surfaceHigh = Color(0xFFF0EFED)
+    val surfaceHigher = Color(0xFFE5E3E0)
+    val textPrimary = Color(0xFF1A1817)
+    return YumaPalette(
+        background = background,
+        backgroundElevated = backgroundElevated,
+        surface = surface,
+        surfaceHigh = surfaceHigh,
+        surfaceHigher = surfaceHigher,
+        glass = Color(0xE6FFFFFF),
+        glassBorder = Color(0x1F1A1817),
+        primary = primary,
+        onPrimary = Color.White,
+        secondary = secondary,
+        tertiary = tertiary,
+        accent = primaryBright,
+        textPrimary = textPrimary,
+        textSecondary = textPrimary.copy(alpha = 0.7f),
+        textTertiary = textPrimary.copy(alpha = 0.5f),
+        success = Color(0xFF1B8A57),
+        error = Color(0xFFBA1A1A),
+        divider = Color(0x1A1A1817),
+        gradientPrimary = Brush.linearGradient(listOf(primary, primaryBright)),
+        gradientHero = Brush.linearGradient(
+            listOf(mixColors(backgroundElevated, primary, 0.09f), background, background),
+        ),
+        isDark = false,
+    )
+}
+
+private val DarkPalette = buildPalette(dark = true, seed = null)
+private val LightPalette = buildPalette(dark = false, seed = null)
 
 val LocalYumaPalette = staticCompositionLocalOf { DarkPalette }
 
@@ -162,28 +254,32 @@ private val AppTypography = buildTypography()
 private val AppShapes = Shapes(
     extraSmall = RoundedCornerShape(8.dp),
     small = RoundedCornerShape(12.dp),
-    medium = RoundedCornerShape(16.dp),
-    large = RoundedCornerShape(24.dp),
-    extraLarge = RoundedCornerShape(32.dp),
+    medium = RoundedCornerShape(18.dp),
+    large = RoundedCornerShape(26.dp),
+    extraLarge = RoundedCornerShape(34.dp),
 )
 
 @Composable
-fun YumaDesktopTheme(darkTheme: Boolean = true, content: @Composable () -> Unit) {
-    val palette = if (darkTheme) DarkPalette else LightPalette
+fun YumaDesktopTheme(
+    darkTheme: Boolean = true,
+    accentSeed: Color? = null,
+    content: @Composable () -> Unit,
+) {
+    val palette = remember(darkTheme, accentSeed) { buildPalette(darkTheme, accentSeed) }
     val scheme = if (darkTheme) {
         darkColorScheme(
             primary = palette.primary,
             onPrimary = palette.onPrimary,
-            primaryContainer = Color(0xFF5A1F2A),
-            onPrimaryContainer = Color(0xFFFFD9DD),
+            primaryContainer = mixColors(palette.surface, palette.primary, 0.3f),
+            onPrimaryContainer = palette.textPrimary,
             secondary = palette.secondary,
-            onSecondary = Color(0xFF3B0912),
-            secondaryContainer = Color(0xFF4A2530),
-            onSecondaryContainer = Color(0xFFFFD9DE),
+            onSecondary = Color(0xFF1F1218),
+            secondaryContainer = mixColors(palette.surface, palette.secondary, 0.24f),
+            onSecondaryContainer = palette.textPrimary,
             tertiary = palette.tertiary,
-            onTertiary = Color(0xFF1D0F4F),
-            tertiaryContainer = Color(0xFF3B2D7A),
-            onTertiaryContainer = Color(0xFFE7DEFF),
+            onTertiary = Color(0xFF1D1508),
+            tertiaryContainer = mixColors(palette.surface, palette.tertiary, 0.22f),
+            onTertiaryContainer = palette.textPrimary,
             background = palette.background,
             onBackground = palette.textPrimary,
             surface = palette.surface,
@@ -195,7 +291,7 @@ fun YumaDesktopTheme(darkTheme: Boolean = true, content: @Composable () -> Unit)
             surfaceContainer = palette.surface,
             surfaceContainerHigh = palette.surfaceHigh,
             surfaceContainerHighest = palette.surfaceHigher,
-            outline = Color(0xFF6B6878),
+            outline = palette.textTertiary,
             outlineVariant = palette.divider,
             error = palette.error,
             onError = Color(0xFF3B0006),
@@ -204,16 +300,16 @@ fun YumaDesktopTheme(darkTheme: Boolean = true, content: @Composable () -> Unit)
         lightColorScheme(
             primary = palette.primary,
             onPrimary = palette.onPrimary,
-            primaryContainer = Color(0xFFFFD9DD),
-            onPrimaryContainer = Color(0xFF3F0010),
+            primaryContainer = mixColors(palette.surface, palette.primary, 0.16f),
+            onPrimaryContainer = palette.textPrimary,
             secondary = palette.secondary,
             onSecondary = palette.onPrimary,
-            secondaryContainer = Color(0xFFFFD9DE),
-            onSecondaryContainer = Color(0xFF2F0A12),
+            secondaryContainer = mixColors(palette.surface, palette.secondary, 0.14f),
+            onSecondaryContainer = palette.textPrimary,
             tertiary = palette.tertiary,
             onTertiary = Color.White,
-            tertiaryContainer = Color(0xFFE7DEFF),
-            onTertiaryContainer = Color(0xFF1D0F4F),
+            tertiaryContainer = mixColors(palette.surface, palette.tertiary, 0.14f),
+            onTertiaryContainer = palette.textPrimary,
             background = palette.background,
             onBackground = palette.textPrimary,
             surface = palette.surface,
@@ -225,7 +321,7 @@ fun YumaDesktopTheme(darkTheme: Boolean = true, content: @Composable () -> Unit)
             surfaceContainer = palette.surface,
             surfaceContainerHigh = palette.surfaceHigh,
             surfaceContainerHighest = palette.surfaceHigher,
-            outline = Color(0xFF8A8494),
+            outline = palette.textTertiary,
             outlineVariant = palette.divider,
             error = palette.error,
             onError = Color.White,

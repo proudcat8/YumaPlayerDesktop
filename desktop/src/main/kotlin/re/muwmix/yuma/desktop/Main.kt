@@ -35,6 +35,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -72,6 +73,7 @@ import re.muwmix.yuma.desktop.ui.SettingsScreen
 import re.muwmix.yuma.desktop.ui.StatsScreen
 import re.muwmix.yuma.desktop.ui.YumaDialogs
 import re.muwmix.yuma.desktop.ui.YumaSnackbarHost
+import re.muwmix.yuma.desktop.util.ArtworkColor
 import java.awt.Dimension
 import androidx.compose.ui.graphics.vector.ImageVector
 
@@ -90,6 +92,18 @@ fun main() = application {
         if (song.title.isNotBlank()) "${song.title} • YumaPlayer" else "YumaPlayer"
     } ?: "YumaPlayer"
 
+    val accentSeed by produceState<Color?>(
+        initialValue = null,
+        state.settings.dynamicColor,
+        state.currentSong?.thumbnail,
+    ) {
+        value = if (state.settings.dynamicColor) {
+            ArtworkColor.accent(state.currentSong?.thumbnail)
+        } else {
+            null
+        }
+    }
+
     Window(
         onCloseRequest = {
             runCatching { controller.shutdown() }
@@ -106,7 +120,7 @@ fun main() = application {
             }
         }
 
-        YumaDesktopTheme(darkTheme = darkTheme) {
+        YumaDesktopTheme(darkTheme = darkTheme, accentSeed = accentSeed) {
             val palette = LocalYumaPalette.current
             Box(modifier = Modifier.fillMaxSize().background(palette.background)) {
                 when {
