@@ -9,7 +9,7 @@ plugins {
 }
 
 group = "re.muwmix.yuma"
-version = "1.3.0"
+version = "1.3.1"
 
 kotlin {
     jvmToolchain(21)
@@ -80,7 +80,7 @@ compose.desktop {
             includeAllModules = true
             targetFormats(TargetFormat.Deb, TargetFormat.AppImage, TargetFormat.Msi, TargetFormat.Exe)
             packageName = "YumaPlayer"
-            packageVersion = "1.3.0"
+            packageVersion = "1.3.1"
             description = "YumaPlayer Desktop"
             vendor = "proudcat8 / MuwMix"
             linux {

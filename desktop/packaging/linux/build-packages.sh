@@ -6,7 +6,7 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/../../.." && pwd)"
-VERSION="1.3.0"
+VERSION="1.3.1"
 APP_DIR="$REPO_ROOT/desktop/build/compose/binaries/main/app/YumaPlayer"
 DIST_DIR="$REPO_ROOT/desktop/build/packages"
 

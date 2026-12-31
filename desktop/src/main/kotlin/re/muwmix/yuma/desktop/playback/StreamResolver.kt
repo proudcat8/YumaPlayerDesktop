@@ -85,7 +85,7 @@ object StreamResolver {
                 tryLossless(song, settings) ?: tryYouTube(song, settings)
             } else {
                 tryYouTube(song, settings) ?: tryLossless(song, settings)
-            } ?: throw StreamResolutionException("No playable stream found for '${song.title}'")
+            } ?: throw StreamResolutionException("No playable stream found for '${song.title}'. Check your internet connection and make sure yt-dlp is installed.")
 
             if (stream.expiresAtMs > System.currentTimeMillis() + 30_000) {
                 cache[song.id] = CacheEntry(stream, cacheableKey)
