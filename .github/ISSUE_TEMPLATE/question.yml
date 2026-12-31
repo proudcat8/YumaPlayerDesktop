@@ -8,7 +8,7 @@ body:
     attributes:
       label: YumaPlayer Desktop version and platform
       description: Include the version from Settings > About, your OS, and whether you use a prebuilt package or a self-built app image.
-      placeholder: "Example: 1.3.2, Arch Linux Wayland, self-built"
+      placeholder: "Example: 1.3.3, Arch Linux Wayland, self-built"
     validations:
       required: true
 

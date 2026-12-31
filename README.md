@@ -172,14 +172,14 @@ desktop/packaging/linux/build-packages.sh
 
 Outputs are written to `desktop/build/packages/`:
 
-- `YumaPlayer-1.3.2-linux-x86_64.tar.gz`
-- `YumaPlayer_1.3.2_amd64.deb`
+- `YumaPlayer-1.3.3-linux-x86_64.tar.gz`
+- `YumaPlayer_1.3.3_amd64.deb`
 
 Arch packaging files (PKGBUILD and `.SRCINFO`) live in [`desktop/packaging/aur`](desktop/packaging/aur). The package is not submitted to the AUR by this repository automatically.
 
 ### Windows
 
-Download the latest `.msi` installer (currently [`YumaPlayer-1.3.2.msi`](https://github.com/proudcat8/YumaPlayerDesktop/releases/download/v1.3.2/YumaPlayer-1.3.2.msi)) or the portable `.zip` from [Releases](https://github.com/proudcat8/YumaPlayerDesktop/releases/latest) and run it. Put `mpv.exe`, `yt-dlp.exe` and `ffmpeg.exe` on `PATH`; they are external playback dependencies and are not bundled in the installer.
+Download the latest `.msi` installer (currently [`YumaPlayer-1.3.3.msi`](https://github.com/proudcat8/YumaPlayerDesktop/releases/download/v1.3.3/YumaPlayer-1.3.3.msi)) or the portable `.zip` from [Releases](https://github.com/proudcat8/YumaPlayerDesktop/releases/latest) and run it. Put `mpv.exe`, `yt-dlp.exe` and `ffmpeg.exe` on `PATH`; they are external playback dependencies and are not bundled in the installer.
 
 To build the installer from source with JDK 21 and [WiX Toolset 3](https://wixtoolset.org/):
 
@@ -188,7 +188,7 @@ To build the installer from source with JDK 21 and [WiX Toolset 3](https://wixto
 .\gradlew.bat -p desktop packageMsi --console=plain
 ```
 
-The MSI is written under `desktop\build\compose\binaries\main\msi\`. The portable app image is written under `desktop\build\compose\binaries\main\app\YumaPlayer\`, and the [Build Desktop workflow](.github/workflows/desktop.yml) uploads the Windows `.zip`, `.msi`, Linux `.tar.gz` and `.deb`. Pushing a tag like `v1.3.2` publishes those files and `SHA256SUMS.txt` to a GitHub Release automatically.
+The MSI is written under `desktop\build\compose\binaries\main\msi\`. The portable app image is written under `desktop\build\compose\binaries\main\app\YumaPlayer\`, and the [Build Desktop workflow](.github/workflows/desktop.yml) uploads the Windows `.zip`, `.msi`, Linux `.tar.gz` and `.deb`. Pushing a tag like `v1.3.3` publishes those files and `SHA256SUMS.txt` to a GitHub Release automatically.
 
 ---
 
