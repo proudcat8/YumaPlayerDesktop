@@ -27,7 +27,7 @@ dependencyResolutionManagement {
 
 rootProject.name = "YumaPlayerDesktop"
 
-// Pure-JVM modules shared with the Android app.
+// Pure-JVM support modules used by the desktop app.
 include(":cipher-api", ":morideobfuscator", ":moriextractor", ":core", ":core:innertube")
 include(":flaccore", ":spotifycore", ":lastfm", ":shazamkit", ":canvas")
 include(":lyrics:kugou", ":lyrics:lrclib", ":lyrics:simpmusic", ":lyrics:betterlyrics", ":lyrics:unison", ":lyrics:youlyplus")
