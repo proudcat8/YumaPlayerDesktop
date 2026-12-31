@@ -34,6 +34,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
@@ -111,8 +112,13 @@ fun main() = application {
 
     // System-tray icon so YumaPlayer shows in the top bar / notification area instead of a
     // generic gray box, and keeps running when the window is closed.
+    var trayIconRef: TrayIcon? = null
     SideEffect {
-        installSystemTray(controller)
+        installSystemTray(controller) { icon -> trayIconRef = icon }
+    }
+    val currentSongTitle = state.currentSong?.title ?: "YumaPlayer"
+    LaunchedEffect(currentSongTitle) {
+        trayIconRef?.toolTip = "YumaPlayer - $currentSongTitle"
     }
 
     Window(
@@ -437,14 +443,14 @@ private fun handleShortcut(controller: AppController, event: KeyEvent): Boolean 
  * Installs a system-tray icon for YumaPlayer so the app appears in the desktop top bar /
  * notification area with the real logo, and can be reopened or quit from there.
  */
-private fun installSystemTray(controller: AppController) {
+private fun installSystemTray(controller: AppController, onIcon: (TrayIcon) -> Unit) {
     runCatching {
         if (!SystemTray.isSupported()) return@runCatching
         val tray = SystemTray.getSystemTray()
         val classLoader = Thread.currentThread().contextClassLoader
+            ?: AppController::class.java.classLoader
         val image = ImageIO.read(
-            classLoader
-                ?.getResourceAsStream("icons/yuma.png")
+            classLoader.getResourceAsStream("icons/yuma.png")
                 ?: throw IllegalStateException("icons/yuma.png not found on classpath"),
         )
         val popup = java.awt.PopupMenu().apply {
@@ -460,5 +466,6 @@ private fun installSystemTray(controller: AppController) {
             isImageAutoSize = true
         }
         tray.add(icon)
+        onIcon(icon)
     }
 }
