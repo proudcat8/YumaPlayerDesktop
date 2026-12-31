@@ -30,6 +30,6 @@ pkgbase = yumaplayer-desktop
 	options = !strip
 	options = !debug
 	source = yumaplayer-desktop-1.3.3.tar.gz::https://github.com/proudcat8/YumaPlayerDesktop/archive/refs/tags/v1.3.3.tar.gz
-	sha256sums = 0c6be9662d8fbeacaa0cc58e56368f4e389e2038e491afc13281fc82eb208f1d
+	sha256sums = d8990ba9d1ce3f1cb8b7ad0da90a6e055a896ed541207366029b44dd306f33ee
 
 pkgname = yumaplayer-desktop
