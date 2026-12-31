@@ -1,37 +1,49 @@
 name: Bug Report
-description: Report a reproducible bug or crash in YumaPlayer
+description: Report a reproducible bug or crash in YumaPlayer Desktop
 title: "[Bug]: "
 labels: ["bug"]
 body:
   - type: markdown
     attributes:
       value: |
-        Thank you for helping improve YumaPlayer!
+        Thanks for helping improve YumaPlayer Desktop.
 
-        Before submitting, verify the bug on the latest Canary build whenever possible. Stable releases may already contain fixes available in newer Canary builds.
+        Use this template for the standalone Linux and Windows desktop app. Issues about the Android app belong in the upstream repository.
+
+        Do not paste cookies, access tokens, Spotify credentials, WebDAV passwords, account identifiers or real library data. Redact logs and screenshots before submitting.
 
   - type: checkboxes
     id: pre-submission-checklist
     attributes:
-      label: Required pre-submission checklist
-      description: Reports that skip these checks are difficult to triage and may be closed.
+      label: Pre-submission checklist
+      description: Reports that skip these checks are hard to triage.
       options:
-        - label: I have searched existing issues to ensure this is not a duplicate.
+        - label: I searched existing issues and this is not a duplicate.
           required: true
-        - label: This report describes one specific bug, not multiple unrelated problems.
+        - label: This report describes one specific bug.
           required: true
-        - label: The issue title names the affected area and broken behavior clearly.
+        - label: I removed secrets, account identifiers and private library data from this report and any attachments.
           required: true
 
   - type: dropdown
-    id: severity
+    id: platform
     attributes:
-      label: Severity
-      description: How severe is this issue?
+      label: Platform
       options:
-        - Crash
-        - Broken feature
-        - Visual/UI glitch
+        - Linux (X11)
+        - Linux (Wayland)
+        - Windows 11
+        - Windows 10
+        - Other or unknown
+    validations:
+      required: true
+
+  - type: input
+    id: os-details
+    attributes:
+      label: Operating system and desktop environment
+      description: Include distribution or Windows build, desktop environment or window manager, and architecture.
+      placeholder: "Example: Arch Linux, Hyprland on Wayland, x86_64"
     validations:
       required: true
 
@@ -39,52 +51,35 @@ body:
     id: build-source
     attributes:
       label: Build source
-      description: Where did you install this build from?
       options:
-        - GitHub Release
-        - Canary / Nightly
-        - F-Droid
-        - Self-built / Debug
+        - GitHub Actions artifact (Linux tarball)
+        - GitHub Actions artifact (Linux .deb)
+        - GitHub Actions artifact (Windows ZIP)
+        - GitHub Actions artifact (Windows MSI)
+        - Self-built with Gradle
+        - Other
     validations:
       required: true
 
   - type: input
     id: app-version
     attributes:
-      label: YumaPlayer version & build
-      description: Found in Settings -> About, or commit hash / APK name.
-      placeholder: "Example: 1.2.0-Canary, commit c09ded0, or 1.2.0-RC.4"
+      label: YumaPlayer Desktop version or build
+      description: Shown in Settings > About, or include the commit hash if self-built.
+      placeholder: "Example: 1.3.0"
     validations:
       required: true
-
-  - type: dropdown
-    id: nightly-verification
-    attributes:
-      label: Canary verification
-      description: Did you reproduce this bug on the latest Canary / Nightly build?
-      options:
-        - Yes, reproduced on the latest Canary build
-        - No, tested only on Stable / Release
-        - Cannot test on Canary (e.g., startup crash)
-    validations:
-      required: true
-
-  - type: input
-    id: canary-build-info
-    attributes:
-      label: Canary commit hash / build link (or reason if Stable-only)
-      description: Provide the Canary commit hash / workflow run URL, or explain why you could not test on Canary.
-      placeholder: "Example: commit c09ded0 / https://github.com/MuwMx/YumaPlayer/actions/runs/... or 'F-Droid only'"
 
   - type: dropdown
     id: account-status
     attributes:
-      label: Account status
-      description: Select your YouTube / YouTube Music account state in the app.
+      label: Account state
       options:
-        - Signed out
-        - Free
-        - Premium
+        - Guest mode (not signed in)
+        - Signed in to YouTube Music
+        - Spotify connected
+        - Both YouTube Music and Spotify connected
+        - Prefer not to say
     validations:
       required: true
 
@@ -92,17 +87,21 @@ body:
     id: component
     attributes:
       label: Affected area
-      description: Select the main area where the bug happens.
       options:
-        - Music player / now playing / miniplayer
-        - Playback queue / radio / cache
-        - Library / playlists / local media / FLAC
-        - Search / browse / YouTube data
-        - Lyrics / translation / sync
-        - UI / canvas animations / Haze glass / theme
-        - Settings / appearance / sound
-        - Integrations / Spotify / Discord / Last.fm
-        - Crash / startup / performance
+        - Playback or output (mpv)
+        - Stream resolution or yt-dlp fallback
+        - Lossless providers (Monochrome or Qobuz)
+        - Queue, shuffle, repeat or sleep timer
+        - Equalizer or audio filters
+        - Search or Home feed
+        - Library, playlists, sorting or playlist search
+        - Lyrics
+        - Listening history or Stats
+        - YouTube Music sign-in or sync
+        - Spotify connection or playlist import
+        - Sync, backup import or LAN sync
+        - Settings, appearance or theme
+        - Packaging, startup or crash
         - Other
     validations:
       required: true
@@ -111,7 +110,6 @@ body:
     id: frequency
     attributes:
       label: Reproducibility
-      description: How often can you reproduce this bug?
       options:
         - Every time
         - Often
@@ -121,27 +119,36 @@ body:
     validations:
       required: true
 
-  - type: checkboxes
-    id: audio-context
+  - type: input
+    id: runtime-tools
     attributes:
-      label: Audio features active during the bug (optional)
-      description: Check any audio processing features enabled when the issue occurred.
-      options:
-        - label: Crossfade
-        - label: Crossmix
-        - label: Automix
-        - label: YumaPass
-        - label: External EQ (e.g. Poweramp EQ)
+      label: mpv, yt-dlp and ffmpeg versions
+      description: Required for playback, resolution, lossless and packaging bugs. Paste the version output.
+      placeholder: "Example: mpv 0.40.0, yt-dlp 2026.12.21, ffmpeg 7.1"
+
+  - type: markdown
+    attributes:
+      value: |
+        Environment checklist for playback bugs:
+
+        On Linux, run the app image from a terminal to capture log output:
+
+        ```bash
+        ~/.local/bin/yumaplayer
+        # or run desktop/build/compose/binaries/main/app/YumaPlayer/bin/YumaPlayer directly
+        ```
+
+        If the bug involves lossless streaming, say which providers are enabled and which quality is selected. If it involves sync, say which sync method is enabled (folder, WebDAV, LAN peer or backup import) and whether autosync is on.
 
   - type: textarea
     id: reproduction-steps
     attributes:
       label: Steps to reproduce
-      description: Provide exact step-by-step instructions.
+      description: Provide exact steps from a fresh launch.
       placeholder: |
-        1. Open YumaPlayer.
+        1. Open YumaPlayer Desktop.
         2. Go to ...
-        3. Tap ...
+        3. Click ...
         4. Observe ...
     validations:
       required: true
@@ -149,7 +156,7 @@ body:
   - type: textarea
     id: behavior-comparison
     attributes:
-      label: Expected vs actual behavior
+      label: Expected and actual behavior
       description: Describe what should happen and what actually happens.
       placeholder: |
         Expected:
@@ -161,50 +168,21 @@ body:
   - type: textarea
     id: logs
     attributes:
-      label: Logs / Crash trace (recommended)
-      description: |
-        Strongly recommended for playback, network, crash, and sync bugs.
-        1. Reproduce the bug, then open the in-app Logs screen (`Settings -> About / Logs`) and export the `.txt`/`.log` file.
-        2. **Startup crashes (in-app Logs inaccessible):** capture the crash trace using **LogFox**, **Shizuku**, or `adb logcat -d *:E > crash.txt`.
-        3. Drag & drop the exported log file here, or paste the relevant stack trace below. Remove any private tokens or account identifiers.
-      placeholder: "Drag & drop log file here, or paste relevant log/logcat output..."
+      label: Logs or crash output
+      description: Paste relevant terminal output, mpv messages or a stack trace with secrets and account identifiers removed.
+      placeholder: "Paste redacted logs or stack traces here."
+      render: text
 
   - type: textarea
     id: visual-evidence
     attributes:
-      label: Screenshots or screen recordings (optional)
-      description: Drag and drop screenshots or screen recordings showing UI/rendering bugs.
-      placeholder: "Drop files here or describe the visual issue."
-
-  - type: dropdown
-    id: android-version
-    attributes:
-      label: Android version
-      options:
-        - Android 17
-        - Android 16
-        - Android 15
-        - Android 14
-        - Android 13
-        - Android 12
-        - Android 11
-        - Android 10 or older
-        - Custom ROM
-    validations:
-      required: true
-
-  - type: input
-    id: device-model
-    attributes:
-      label: Device model
-      description: Include manufacturer, model, and ROM if relevant.
-      placeholder: "Example: Samsung Galaxy S23, Pixel 7, Xiaomi (HyperOS)"
-    validations:
-      required: true
+      label: Screenshots or recordings
+      description: Optional. Use a sanitized profile, and remove account names, emails, playlist names and tokens.
+      placeholder: "Drag and drop redacted images here."
 
   - type: textarea
     id: additional-context
     attributes:
       label: Additional context
-      description: Mention background animation type, Haze blur state, network type (Wi-Fi/cellular), VPN, or audio formats.
-      placeholder: "Example: Happens only when Particles animation is active and blur is enabled."
+      description: Mention proxies, VPNs, audio server details, theme or animation settings, or anything else that may matter.
+      placeholder: "Example: Happens with PipeWire output only, or only when animations are disabled."

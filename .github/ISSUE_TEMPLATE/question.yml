@@ -1,14 +1,14 @@
 name: Question
-description: Ask a question about using or building YumaPlayer
+description: Ask a question about using, building or packaging YumaPlayer Desktop
 title: "[Question]: "
 labels: ["question"]
 body:
   - type: input
     id: app-version
     attributes:
-      label: YumaPlayer version & build source
-      description: Include version and where you installed it from (GitHub Release, Canary, F-Droid, Self-built).
-      placeholder: "Example: 1.2.0-Canary (GitHub Release)"
+      label: YumaPlayer Desktop version and platform
+      description: Include the version from Settings > About, your OS, and whether you use a prebuilt package or a self-built app image.
+      placeholder: "Example: 1.3.0, Arch Linux Wayland, self-built"
     validations:
       required: true
 
@@ -16,8 +16,8 @@ body:
     id: question-details
     attributes:
       label: Question
-      description: Describe what you want to know clearly and concisely.
-      placeholder: "What are you trying to do, and what is unclear?"
+      description: Describe what you are trying to do and what is unclear. Do not include secrets or account data.
+      placeholder: "What are you trying to do, what have you tried, and where are you stuck?"
     validations:
       required: true
 
@@ -25,5 +25,5 @@ body:
     id: already-checked
     attributes:
       label: What have you already checked? (optional)
-      description: Mention any settings, README, docs, or existing issues you already reviewed.
-      placeholder: "Example: Checked Settings -> Playback and searched existing issues."
+      description: Mention the README, desktop/README.md, Settings screens or existing issues you reviewed.
+      placeholder: "Example: Checked Settings > Sync & backup and README build instructions."

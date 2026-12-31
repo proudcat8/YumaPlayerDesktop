@@ -1,325 +1,286 @@
 <div align="center">
 
-<img src="assets/yuma_logo.png" width="240" height="240" alt="YumaPlayer Icon" style="border-radius: 28px; box-shadow: 0 8px 24px rgba(0,0,0,0.3);" />
+<img src="desktop/src/main/resources/icons/yuma.png" width="160" height="160" alt="YumaPlayer Desktop icon" />
 
-  <h1>YumaPlayer (Yuma)</h1>
+# YumaPlayer Desktop
 
-  <p>
-    <strong>An open-source Android music player combining YouTube Music, Spotify discovery, lossless FLAC playback, and smart automix.</strong>
-  </p>
+**A standalone desktop music player for Linux and Windows.**<br />
+YouTube Music, lossless FLAC streaming, Spotify import, lyrics, playlists, listening stats and a mobile-style interface built with Compose Multiplatform.
 
-  <p>
-    <a href="#-showcase">Showcase</a> •
-    <a href="#-features">Features</a> •
-    <a href="#-flavors">Flavors</a> •
-    <a href="#-download">Download</a> •
-    <a href="#-building-from-source">Build</a> •
-    <a href="#-contributing">Contributing</a> •
-    <a href="#-support">Support</a>
-  </p>
+[![Build Desktop](https://github.com/proudcat8/YumaPlayerDesktop/actions/workflows/desktop.yml/badge.svg)](https://github.com/proudcat8/YumaPlayerDesktop/actions/workflows/desktop.yml)
+[![License: GPL-3.0](https://img.shields.io/badge/License-GPL--3.0-ED5564?style=for-the-badge&logo=gnu&logoColor=white&labelColor=1e1e1e)](LICENSE)
+[![Platforms](https://img.shields.io/badge/Platforms-Linux%20%7C%20Windows-8a929e?style=for-the-badge&labelColor=1e1e1e)](#download-and-install)
+[![Kotlin](https://img.shields.io/badge/Kotlin-2.4-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white&labelColor=1e1e1e)](#build-from-source)
 
-  <div>
-    <img src="https://img.shields.io/github/v/release/MuwMx/YumaPlayer?style=for-the-badge&color=6366f1&labelColor=1e1e2e&logo=github" alt="Latest Release" />
-    <img src="https://img.shields.io/github/stars/MuwMx/YumaPlayer?style=for-the-badge&color=6366f1&labelColor=1e1e2e&logo=github" alt="GitHub Stars" />
-    <img src="https://img.shields.io/github/downloads/MuwMx/YumaPlayer/total?style=for-the-badge&color=6366f1&labelColor=1e1e2e&logo=github" alt="Downloads" />
-    <img src="https://img.shields.io/badge/License-GPLv3-6366f1?style=for-the-badge&logo=gnu&logoColor=white&labelColor=1e1e2e" alt="License: GPLv3" />
-    <img src="https://img.shields.io/badge/Platform-Android%208.0%2B-3DDC84?style=for-the-badge&logo=android&logoColor=white&labelColor=1e1e2e" alt="Android 8.0+" />
-    <a href="https://t.me/yumaplayer"><img src="https://img.shields.io/badge/Telegram-Community-2CA5E0?style=for-the-badge&logo=telegram&logoColor=white&labelColor=1e1e2e" alt="Telegram" /></a>
-    <a href="https://muwmx.github.io/yuma-web/"><img src="https://img.shields.io/badge/Website-Live_Showcase-6366f1?style=for-the-badge&logo=googlechrome&logoColor=white&labelColor=1e1e2e" alt="Live Showcase" /></a>
-  </div>
+[Showcase](#showcase) | [Features](#features) | [Download and install](#download-and-install) | [Usage](#usage) | [Build from source](#build-from-source) | [Privacy](PRIVACY.md) | [Contributing](CONTRIBUTING.md)
 
 </div>
 
 ---
 
-## 🌟 About
+## About
 
-YumaPlayer started as a heavy rework of ArchiveTune, picking up ideas along the way from Metrolist, SimpMusic, PixelPlayer, Meld, and Stash. It puts your YouTube Music library, Spotify recommendations, lossless FLAC streams, and local files in one Android app.
+YumaPlayer Desktop is the standalone desktop edition of [YumaPlayer](https://github.com/MuwMx/YumaPlayer), maintained here as a desktop-first fork by [proudcat8](https://github.com/proudcat8). It is an independent Linux and Windows app, not an Android companion: you do not need an Android phone, an emulator, or the Android app to install and use it. Like Spotify's desktop and mobile clients, the two editions can optionally share data, but each runs on its own.
 
-There are no ads, no subscriptions, and no analytics SDKs. Credentials stay on your device. Discord Rich Presence is enabled by default, and optional features like Together, Last.fm, and ListenBrainz only talk to external servers when you turn them on. Details are in [PRIVACY.md](PRIVACY.md).
+The app keeps the mobile interface language that makes Yuma feel familiar: pill buttons, tonal cards, floating chips, artwork-driven accent colors and the same onboarding, sign-in, Home, Search, Library, Stats, full player and Settings flow, adapted for a desktop window with a sidebar, keyboard shortcuts and desktop sync tools.
 
-> 🌐 Want to poke at the UI first? There is an interactive web demo of the dual-deck crossfade, synced lyrics, and layout at **[muwmx.github.io/yuma-web](https://muwmx.github.io/yuma-web/)**.
+There are no ads and no analytics SDKs. Everything is stored locally unless you sign in or configure a sync destination. See [PRIVACY.md](PRIVACY.md) for details.
 
-<div align="center">
-  <img src="assets/yuma_readme.png" alt="Yuma" width="380" />
-</div>
+> Screenshots below use an isolated demo profile with synthetic library data.
 
 ---
 
-## 📸 Showcase
+## Showcase
 
 <div align="center">
   <table>
     <tr>
       <td width="33%" align="center">
-        <img src="assets/screenshots/fullplayer.png" alt="Full Player" width="100%" style="border-radius: 16px;" /><br />
-        <sub><b>Player (Card Cover)</b></sub>
+        <img src="assets/screenshots/home.png" alt="Home feed" width="100%" /><br />
+        <sub><b>Home feed and mood chips</b></sub>
       </td>
       <td width="33%" align="center">
-        <img src="assets/screenshots/fullplayer2.png" alt="Full-Bleed Player" width="100%" style="border-radius: 16px;" /><br />
-        <sub><b>Player (Full-Bleed Cover)</b></sub>
+        <img src="assets/screenshots/search.png" alt="Search with filters" width="100%" /><br />
+        <sub><b>Search with filters and results</b></sub>
       </td>
       <td width="33%" align="center">
-        <img src="assets/screenshots/lyrics_screen.png" alt="3-Tier Lyrics" width="100%" style="border-radius: 16px;" /><br />
-        <sub><b>3-Tier Synced Lyrics</b></sub>
-      </td>
-    </tr>
-    <tr>
-      <td width="33%" align="center">
-        <img src="assets/screenshots/main_screen.png" alt="Home Screen" width="100%" style="border-radius: 16px;" /><br />
-        <sub><b>Home &amp; Recap</b></sub>
-      </td>
-      <td width="33%" align="center">
-        <img src="assets/screenshots/artist_screen.png" alt="Artist Screen" width="100%" style="border-radius: 16px;" /><br />
-        <sub><b>Artist Page</b></sub>
-      </td>
-      <td width="33%" align="center">
-        <img src="assets/screenshots/queue.png" alt="Queue" width="100%" style="border-radius: 16px;" /><br />
-        <sub><b>Queue</b></sub>
+        <img src="assets/screenshots/library.png" alt="Library grid" width="100%" /><br />
+        <sub><b>Library grid and playlist management</b></sub>
       </td>
     </tr>
     <tr>
       <td width="33%" align="center">
-        <img src="assets/screenshots/spotify.png" alt="Spotify Home" width="100%" style="border-radius: 16px;" /><br />
-        <sub><b>Spotify Home</b></sub>
+        <img src="assets/screenshots/playlist.png" alt="Playlist detail" width="100%" /><br />
+        <sub><b>Playlist detail with sort and search actions</b></sub>
       </td>
       <td width="33%" align="center">
-        <img src="assets/screenshots/spotify_dailymix.png" alt="Spotify Mixes" width="100%" style="border-radius: 16px;" /><br />
-        <sub><b>Mixes &amp; Recommendations</b></sub>
+        <img src="assets/screenshots/playlist-sort.png" alt="Playlist sort menu" width="100%" /><br />
+        <sub><b>Playlist sorting: default, recency, title, artist, album, length</b></sub>
       </td>
       <td width="33%" align="center">
-        <img src="assets/screenshots/spotify_radio.png" alt="Daily Mix Playlist" width="100%" style="border-radius: 16px;" /><br />
-        <sub><b>Daily Mix Playlist</b></sub>
+        <img src="assets/screenshots/playlist-search.png" alt="Search inside playlist" width="100%" /><br />
+        <sub><b>Live search inside a playlist</b></sub>
+      </td>
+    </tr>
+    <tr>
+      <td width="33%" align="center">
+        <img src="assets/screenshots/player.png" alt="Full player with lyrics" width="100%" /><br />
+        <sub><b>Full player with lyrics, queue, equalizer and related tabs</b></sub>
+      </td>
+      <td width="33%" align="center">
+        <img src="assets/screenshots/settings.png" alt="Settings hub" width="100%" /><br />
+        <sub><b>Mobile-style Settings hub</b></sub>
+      </td>
+      <td width="33%" align="center">
+        <img src="assets/screenshots/appearance.png" alt="Appearance settings" width="100%" /><br />
+        <sub><b>Appearance, motion and artwork accents</b></sub>
       </td>
     </tr>
   </table>
 </div>
 
-### 🎬 Quick Walkthrough
+---
 
-https://github.com/user-attachments/assets/b2ccca2e-7772-45c5-a5e8-ce7be90d10a0
+## Features
+
+### Playback and audio
+
+- Real playback through `mpv` over JSON IPC, with the stream resolved by the shared YumaPlayer InnerTube stack and automatic `yt-dlp` fallback.
+- Lossless FLAC streaming through Monochrome and Qobuz providers, with configurable provider order and graceful fallback to YouTube Music audio.
+- Audio quality presets, stream client selection (Web Remix, Android VR, iOS, TV), explicit-content filter and music-video filter.
+- Queue management, shuffle, repeat off/all/one, volume, seek, sleep timer and persistent queue across restarts.
+- 10-band equalizer with presets, bass boost, preamp and limiter, applied live to the `mpv` audio filter chain.
+- Lyrics loaded from BetterLyrics, with the shared lyric provider modules kept available for other sources.
+
+### Library and discovery
+
+- YouTube Music Home feed with mood chips, refresh and a guest-friendly fallback.
+- Search-as-you-type suggestions, filters for songs, videos, albums, artists and playlists, recent searches and load-more results.
+- Liked songs, remote YouTube Music playlists and local playlists in one Library, with grid and list layouts.
+- Playlist creation, renaming, deletion and add-to-playlist dialogs, plus local playlist search and sorting by default order, recently added, title, artist, album or longest first.
+- Artist, album, playlist and Spotify import detail pages with playable track lists.
+- Spotify connection through the email-code flow and one-click matching of Spotify playlists to YouTube Music tracks.
+- Listening history and Stats: listening time, plays, unique songs, artists and top charts from on-device history.
+
+### Desktop integration
+
+- Full player with artwork, transport controls, lyrics, queue, equalizer and related tabs, plus a compact bottom player bar on every screen.
+- Mobile-style Settings hub with dedicated screens for Account & integrations, Appearance, Playback & library, Sync & backup, Network & services and About.
+- Dark, light and system themes; dynamic accent colors derived from the current artwork; toggleable animations; grid/list library preference; lyrics visibility toggle.
+- Proxy support for HTTP and SOCKS5 proxies.
+- Multi-account switching for YouTube Music accounts.
+
+### Sync and migration
+
+- Two-way sync of liked songs, playlists (including local playlists), history, equalizer and selected settings through a shared folder (Syncthing, Nextcloud, Dropbox, Drive), WebDAV, or a LAN HTTP peer on port 47832. LAN sync is unauthenticated, so use it only on a trusted network; see [PRIVACY.md](PRIVACY.md).
+- Optional import of Android YumaPlayer/ArchiveTune `.backup` files, including accounts, liked songs, playlists, history, equalizer and Spotify credentials, with an optional watched backup folder for automatic imports.
+- YouTube Music liked songs and playlists sync directly against your signed-in account.
 
 ---
 
-## ✨ Features
+## Download and install
 
-### 🎛️ Audio engine and transitions
-- True gapless and overlapping playback running on two synced audio decks.
-- Three transition modes: regular Crossfade, beat-aware Crossmix, and Smart Automix with automatic intro/outro cue points, BPM matching, and bass-swap filtering.
-- Built-in system equalizer plus a 20-band Parametric EQ, loudness normalization, pitch/tempo controls, and a sleep timer.
-- Persistent audio session ID across tracks so external equalizers like Poweramp stay hooked during transitions.
-- 24-bit PCM pipeline, custom Opus decoding fallback, native FLAC duration handling, stall recovery, and prefetching for the next track.
+YumaPlayer Desktop is distributed as a self-contained app image with its own Java runtime, so end users do not need to install Java. Linux and Windows packages are built by the [Build Desktop workflow](https://github.com/proudcat8/YumaPlayerDesktop/actions/workflows/desktop.yml); every push that touches the desktop app, shared modules or workflow uploads Linux (`.tar.gz`, `.deb`) and Windows (`.zip`, `.msi`) artifacts.
 
-### 🔄 Spotify and YouTube Music
-- Browse Spotify albums, Daily Mixes, Discover Weekly, and playlists with deduplicated results and localized metadata.
-- Full YouTube Music search, charts, moods, genres, radio stations, and fast channel switching.
-- Optional SponsorBlock support covering 9 categories, off by default, with a custom API URL option.
+Runtime requirements on both platforms:
 
-### 🎧 Lossless and local files
-- Streams and caches FLAC tracks through Monochrome by default, with custom relay URL support. QBDLX is also supported if you supply your own token (see [DECISIONS.md](docs/architecture/DECISIONS.md)).
-- When a track is not available in lossless, playback falls back to YouTube Music Opus or AAC.
-- Local file playback for FLAC, MP3, AAC, OGG, and WAV.
+- `mpv`
+- `yt-dlp`
+- `ffmpeg` (recommended for the best audio-merging support)
+- A normal desktop session: X11 or Wayland on Linux, Windows 10 or newer on Windows
 
-### 🎬 Video and visuals
-- YouTube video mode with fullscreen playback, inline video in the player sheet, and optional auto-play.
-- Prefers Official Music Videos over Canvas loops when available, with cached loops up to 4K.
-- Adaptive artwork glow around the active album cover.
-
-### 🎤 Lyrics and translation
-- Three-tier live lyrics showing original script, romanization, and translation at the same time.
-- Word-by-word and line-by-line sync pulled from LRCLIB, Kugou, BetterLyrics, SimpMusic, Unison, and YouLyPlus.
-- On-the-fly AI translation inside the player and shareable quote cards.
-
-### 🧭 Discovery, social, and setup
-- Built-in ShazamKit song recognition with saved history.
-- Last.fm and ListenBrainz scrobbling, plus Discord Rich Presence (enabled by default).
-- Together mode for synced listening sessions with friends over an external server when enabled.
-- Guided first-run setup with backup restore.
-
-### 🎨 UI and customization
-- 14 home background presets, including pixel snow (default), dot grid, and aurora.
-- Draggable floating navigation dock that hides on scroll, paired with a gesture-driven player sheet, blur overlays, and a quick swipe tutorial.
-- Spoiler particle veil for hiding API keys and tokens on screen, plus dynamic colors pulled from album art.
-
----
-
-## 📱 Flavors
-
-Requires **Android 8.0+ (`minSdk 26`)**.
-
-| Variant | Notes |
-| :--- | :--- |
-| **`gms` (default)** | Includes Google Play Services and Google Cast / Chromecast support |
-| **`foss`** | No proprietary Google Play Services or Cast dependencies |
-| **Form factors** | Phones and tablets, Android Auto, and Glance home screen widgets |
-| **ABIs** | `universal`, `arm64`, `armeabi`, `x86`, `x86_64` |
-
----
-
-## 💻 Desktop (Linux & Windows)
-
-This fork also ships a desktop companion built with Compose Multiplatform in [`desktop/`](desktop/README.md). It mirrors the Android onboarding, login/signup, Home, Search, Library, Stats, full player (queue, lyrics, equalizer, related), and Settings, and can restore an Android `.backup` or sync through a shared folder, WebDAV, or LAN.
+### Linux
 
 ```bash
-./gradlew -p desktop :test
-./gradlew -p desktop createDistributable
-desktop/packaging/linux/install-local.sh   # user-local install + app menu entry
-desktop/packaging/linux/build-packages.sh  # tarball + .deb
+# Arch
+sudo pacman -S mpv yt-dlp ffmpeg
+# Debian / Ubuntu
+sudo apt install mpv yt-dlp ffmpeg
 ```
 
-It uses `mpv` and `yt-dlp` at runtime. See [`desktop/README.md`](desktop/README.md) for Windows notes, packaging, AUR, data paths, and current limitations.
-
----
-
-## 📥 Download
-
-<div align="center">
-  <table>
-    <thead>
-      <tr>
-        <th align="center">GitHub Releases</th>
-        <th align="center">Telegram</th>
-        <th align="center">Canary</th>
-        <th align="center">Obtainium</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr>
-        <td align="center">
-          <a href="https://github.com/MuwMx/YumaPlayer/releases/latest">
-            <img src="https://img.shields.io/badge/GitHub_Releases-Download_APK-7C4DFF?style=for-the-badge&logo=github" height="40" alt="GitHub Releases">
-          </a>
-        </td>
-        <td align="center">
-          <a href="https://t.me/yumaplayer">
-            <img src="https://img.shields.io/badge/Telegram-Channel-2CA5E0?style=for-the-badge&logo=telegram&logoColor=white" height="40" alt="Get on Telegram">
-          </a>
-        </td>
-        <td align="center">
-          <a href="https://github.com/MuwMx/YumaCanary/releases">
-            <img src="https://img.shields.io/badge/YumaCanary-Bleeding_Edge-FF6D00?style=for-the-badge&logo=git" height="40" alt="Canary Channel">
-          </a>
-        </td>
-        <td align="center">
-          <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/MuwMx/YumaPlayer">
-            <img src="https://img.shields.io/badge/Obtainium-Auto_Updates-purple?style=for-the-badge&logo=android" height="40" alt="Add to Obtainium">
-          </a>
-        </td>
-      </tr>
-    </tbody>
-  </table>
-</div>
-
----
-
-## ⚙️ Account Setup
-
-You can use YumaPlayer without logging in. Sign in only if you want your playlists, likes, and recommendations synced.
-
-### 🎵 Spotify
-1. Open **Settings → Account → Spotify → Log In**.
-2. Sign in with Email + OTP, Password, or Google. Old `sp_dc` / `sp_key` sessions are cleared automatically on restore.
-
-### 📺 YouTube Music
-- **Google login:** Open **Settings → Account → YouTube** and sign in through the in-app sheet.
-- **Manual cookies:** If you prefer pasting cookies directly, go to **Settings → Account → Token Editor**.
-
----
-
-## 🌍 Translations
-
-Translations are managed on [Hosted Weblate](https://hosted.weblate.org/engage/yumaplayer/). No coding or Git needed, just pick a language and translate in your browser.
-
-<div align="center">
-  <a href="https://hosted.weblate.org/engage/yumaplayer/">
-    <img src="https://hosted.weblate.org/widgets/yumaplayer/-/multi-auto.svg" alt="Translation status" />
-  </a>
-</div>
-
----
-
-## 🛠️ Building from Source
-
-Needs Android Studio with AGP 9.x support, JDK 21, and Android SDK 37 (`compileSdk` / `targetSdk` 37, `minSdk` 26).
+Build and install the app image for your user (no root, adds an app menu entry):
 
 ```bash
-git clone [https://github.com/MuwMx/YumaPlayer.git](https://github.com/MuwMx/YumaPlayer.git)
-cd YumaPlayer
-
-# GMS universal APK
-./gradlew assembleGmsMobileUniversalRelease
-
-# FOSS universal APK
-./gradlew assembleFossMobileUniversalRelease
-
-# Output: app/build/outputs/apk/<flavor>/release/
+./gradlew -p desktop :test createDistributable --console=plain
+desktop/packaging/linux/install-local.sh
 ```
 
-If you are digging into the codebase, it is split into 22 modules using Jetpack Compose, Media3/ExoPlayer, Ktor/OkHttp with SOCKS5 proxy support, Room, and DataStore. All the internal details live in the docs:
+The installer copies the app image to `~/.local/lib/yumaplayer`, creates `~/.local/bin/yumaplayer`, installs hicolor icons and adds `~/.local/share/applications/yumaplayer.desktop`. Remove it with:
 
-- [Architecture overview](docs/architecture/ARCHITECTURE.md)
-- [Module catalog](docs/architecture/MODULES.md)
-- [Decision records](docs/architecture/DECISIONS.md)
-- [Design system](docs/design/YDS.md) and [component guide](docs/design/COMPONENT_GUIDE.md)
-- [Coding rules](docs/development/YUMA_RULES.md)
-- [Privacy policy](PRIVACY.md)
+```bash
+desktop/packaging/linux/install-local.sh --uninstall
+```
+
+To create a portable tarball and a Debian package:
+
+```bash
+desktop/packaging/linux/build-packages.sh
+```
+
+Outputs are written to `desktop/build/packages/`:
+
+- `YumaPlayer-1.3.0-linux-x86_64.tar.gz`
+- `YumaPlayer_1.3.0_amd64.deb`
+
+Arch packaging files (PKGBUILD and `.SRCINFO`) live in [`desktop/packaging/aur`](desktop/packaging/aur). The package is not submitted to the AUR by this repository automatically.
+
+### Windows
+
+Put `mpv.exe`, `yt-dlp.exe` and `ffmpeg.exe` on `PATH`, then build with JDK 21:
+
+```powershell
+.\gradlew.bat -p desktop :test createDistributable --console=plain
+.\gradlew.bat -p desktop packageMsi --console=plain  # optional, requires WiX Toolset 3
+```
+
+The portable app image is written under `desktop\build\compose\binaries\main\app\YumaPlayer\`. The Windows CI job also uploads a portable `.zip` and an optional `.msi`.
 
 ---
 
-## 💡 Contributing
+## Usage
 
-Bug reports, PRs, and translations are all welcome. Check [CONTRIBUTING.md](CONTRIBUTING.md) before opening a PR, or jump straight into [Weblate](https://hosted.weblate.org/engage/yumaplayer/) to help with localization.
+On first launch the onboarding introduces themes, playback quality, sync and backup restore. You can finish setup without an account and use Yuma in guest mode; sign in later when you want library sync.
 
-<div align="center">
-  <a href="https://github.com/MuwMx/YumaPlayer/graphs/contributors">
-    <img src="https://contrib.rocks/image?repo=MuwMx/YumaPlayer" alt="Contributors" />
-  </a>
-</div>
+### Accounts
+
+- **YouTube Music:** open **Settings > Account & integrations**, choose **Sign in**, then **Continue with YouTube Music**. Sign-in opens a Chromium-based browser profile when available and falls back to a JavaFX WebView; you can also paste session cookies manually. Password entry stays in the sign-in page and only session cookies are stored by the app.
+- **Spotify:** open **Settings > Account & integrations > Spotify > Connect** and sign in with the email verification code. Connected Spotify playlists can be imported from the Spotify dialog and matched against YouTube Music.
+- **Guest mode:** search, stream, create local playlists, manage liked songs and play local data without signing in.
+
+### Settings map
+
+| Screen | What is inside |
+| --- | --- |
+| Settings > Account & integrations | YouTube Music account, saved accounts, sign-out, Spotify connect/disconnect |
+| Settings > Appearance | Theme mode, dynamic color accents, animations, grid library view, lyrics visibility, listening stats shortcut |
+| Settings > Playback & library | Audio quality, lossless streaming toggles, lossless quality, stream client, explicit/video filters, equalizer, lossless providers, storage and reset |
+| Settings > Sync & backup | Sync status, automatic sync, Android backup auto-import and folder, folder sync, WebDAV, LAN sync, sync interval, manual backup import |
+| Settings > Network & services | HTTP/SOCKS proxy and connection summary |
+| Settings > About | Version, project links, credits and license |
+
+### Keyboard shortcuts
+
+| Shortcut | Action |
+| --- | --- |
+| `Ctrl+F` | Open Search |
+| `Ctrl+Space` | Play or pause |
+| `Ctrl+Left` / `Ctrl+Right` | Previous / next track |
+| `Space` | Play or pause when no dialog or player overlay is open |
+| `Esc` | Close the full player, dialog or detail view |
 
 ---
 
-## 🤝 Credits
+## Build from source
 
-Built on top of and inspired by a lot of good open-source work:
+Requirements:
 
-- [ArchiveTune](https://github.com/rukamori/ArchiveTune) for the playback foundation, settings base, and core layout.
-- [Meld](https://github.com/FrancescoGrazioso/Meld) for the Spotify hybrid integration.
-- [Mochy Music](https://github.com/realidkroo/Mochy-Music) for UI themes and visual components.
-- [Stash](https://github.com/rawnaldclark/Stash) for lossless FLAC streaming and download ideas.
-- [Metrolist](https://github.com/mostafaalagamy/Metrolist) and [SimpMusic](https://github.com/maxrave-dev/SimpMusic) for early lyrics parsing and UI ideas.
-- [PixelPlayer](https://github.com/theovilardo/PixelPlayer) for swipe mechanics and queue design.
+- JDK 21 (Gradle uses the Java 21 toolchain and can provision it if needed)
+- Git
+- For playback while testing: `mpv`, `yt-dlp` and `ffmpeg`
+
+```bash
+git clone https://github.com/proudcat8/YumaPlayerDesktop.git
+cd YumaPlayerDesktop
+
+./gradlew -p desktop :test --console=plain
+./gradlew -p desktop createDistributable --console=plain
+```
+
+The app image is written to `desktop/build/compose/binaries/main/app/YumaPlayer`:
+
+- Linux: `desktop/build/compose/binaries/main/app/YumaPlayer/bin/YumaPlayer`
+- Windows: `desktop/build/compose/binaries/main/app/YumaPlayer/YumaPlayer.exe`
+
+Run it directly from there, or use the Linux install script described above. On a headless Linux box or CI runner, playback smoke tests need a running PulseAudio/PipeWire socket and a supported display or Wayland compositor; the Gradle unit tests themselves run headless.
+
+### Project layout
+
+| Path | Purpose |
+| --- | --- |
+| `desktop/` | Compose Multiplatform desktop app: UI, state controller, mpv IPC player, stream resolver, sync manager, Android backup importer, packaging and tests |
+| `core/`, `core/innertube/` | Shared pure-JVM InnerTube client, models and YouTube Music browsing/search/playback APIs |
+| `flaccore/` | Lossless provider registry, Monochrome/Qobuz clients, rate limiting and stream resolution |
+| `spotifycore/` | Spotify GraphQL/auth/login clients used for Spotify connection and playlist import |
+| `lyrics/` | Pure-JVM lyric providers |
+| `lastfm/`, `shazamkit/`, `canvas/`, `cipher-api/`, `morideobfuscator/`, `moriextractor/` | Shared pure-JVM support modules kept as dependencies of the desktop build |
+
+There is no Android application module, manifest, Gradle Android plugin or APK build in this repository. The Android edition lives upstream at [MuwMx/YumaPlayer](https://github.com/MuwMx/YumaPlayer).
+
+For desktop-specific packaging, Windows notes, data paths and limitations, see [`desktop/README.md`](desktop/README.md).
+
+---
+
+## Privacy
+
+YumaPlayer Desktop stores its data locally in `~/.config/yuma-desktop` and `~/.local/share/yuma-desktop` on Linux (or `%APPDATA%\YumaPlayer` and `%LOCALAPPDATA%\YumaPlayer` on Windows). Optional sync uploads data only to destinations you configure. Read [PRIVACY.md](PRIVACY.md) for the full list of stored data, network endpoints and security notes.
+
+---
+
+## Contributing
+
+Issues, fixes and focused pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a PR, and use the issue templates for bug reports and feature requests. Please do not paste cookies, tokens, account identifiers or real library data into issues or screenshots.
+
+Upstream YumaPlayer is developed at [MuwMx/YumaPlayer](https://github.com/MuwMx/YumaPlayer); changes that also apply to the Android app should be proposed there separately.
+
+---
+
+## Credits
+
+- [YumaPlayer](https://github.com/MuwMx/YumaPlayer) by MuwMix for the original app, shared modules and visual language.
+- [ArchiveTune](https://github.com/rukamori/ArchiveTune) for the playback foundation and settings base that inspired YumaPlayer.
+- [Meld](https://github.com/FrancescoGrazioso/Meld) for Spotify hybrid integration ideas.
+- [Mochy Music](https://github.com/realidkroo/Mochy-Music) for theme and visual component ideas.
+- [Stash](https://github.com/rawnaldclark/Stash) for lossless FLAC streaming ideas.
+- [Metrolist](https://github.com/mostafaalagamy/Metrolist) and [SimpMusic](https://github.com/maxrave-dev/SimpMusic) for early lyrics and UI ideas.
+- [PixelPlayer](https://github.com/theovilardo/PixelPlayer) for queue and interaction ideas.
 - [QBDLX](https://github.com/ImAiiR/QobuzDownloaderX) for the lossless streaming backend.
 - [LRCLIB](https://lrclib.net/) and [BetterLyrics](https://better-lyrics.boidu.dev/) for open synced lyrics databases.
+- [JetBrains Compose Multiplatform](https://www.jetbrains.com/lp/compose-multiplatform/), [mpv](https://mpv.io/), [yt-dlp](https://github.com/yt-dlp/yt-dlp), [Ktor](https://ktor.io/), [OkHttp](https://square.github.io/okhttp/) and the JavaFX and SQLite projects.
 
 ---
 
-## ☕ Support
+## License
 
-YumaPlayer is free and open source. If you want to buy me a coffee:
+Licensed under the **GNU General Public License v3.0 (GPL-3.0)**. You can copy, modify and redistribute the code as long as you keep copyright notices and release derivatives under the same license. See [LICENSE](LICENSE).
 
-- **Solana (SOL, USDT, USDC):** `DT3ckdbNuiQMR1mrCpBXCMrhLB19GckVv3YfxsLLiF8z`
-- **PayPal:** `muwmix.coffee@gmail.com`
-
----
-
-## 📈 Star History
-
-<p align="center">
-  <a href="https://star-history.com/#MuwMx/YumaPlayer&Date">
-    <img src="https://api.star-history.com/svg?repos=MuwMx/YumaPlayer&type=Date&theme=dark" alt="Star History Chart" width="100%" />
-  </a>
-</p>
-
----
-
-## ⚖️ License
-
-Licensed under **GNU General Public License v3.0 (GPLv3)**. You can copy, modify, and redistribute the code as long as you keep copyright notices and release derivatives under the same license.
-
-YumaPlayer is an independent third-party client and is **not affiliated with, endorsed by, or sponsored by Google LLC, YouTube Music, or Spotify AB**.
-
----
-
-<div align="center">
-    Crafted with ❤️ and attention to every frame. Enjoy the music! 🎵
-</div>
+YumaPlayer is an independent third-party client and is not affiliated with, endorsed by, or sponsored by Google LLC, YouTube Music, or Spotify AB.

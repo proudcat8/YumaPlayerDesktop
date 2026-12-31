@@ -1,21 +1,25 @@
 name: Feature Request
-description: Share an idea to improve YumaPlayer
+description: Suggest an improvement for YumaPlayer Desktop
 title: "[Feature]: "
 labels: ["enhancement"]
 body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for sharing an idea for YumaPlayer Desktop.
+
+        Do not include cookies, tokens, credentials, account identifiers or real library data.
+
   - type: checkboxes
     id: pre-submission-checklist
     attributes:
-      label: Pre-submission Checklist
-      description: >
-        Help us process your request faster by confirming the following.
-        Incomplete, duplicate, or overly broad requests may be closed.
+      label: Pre-submission checklist
       options:
-        - label: I have searched existing issues to ensure this hasn't been requested before.
+        - label: I searched existing issues and this has not been requested before.
           required: true
-        - label: This request covers a single, specific improvement.
+        - label: This request covers one focused improvement.
           required: true
-        - label: The issue title is concise and descriptive.
+        - label: The title clearly describes the request.
           required: true
 
   - type: dropdown
@@ -23,58 +27,62 @@ body:
     attributes:
       label: Category
       options:
-        - ✨ New Feature
-        - 🎨 UI / Visuals (Glass, Animations, Themes)
-        - 🎛️ Player / Playback & Queue
-        - ⚡ Performance / Optimization
-        - 🎧 Audio Experience / Formats
-        - 🌐 Translation / Localization
-        - 🔧 Other
+        - Playback and audio
+        - Library and playlists
+        - Search and discovery
+        - Lyrics
+        - Sync and backup
+        - Spotify integration
+        - Settings and appearance
+        - Packaging and platform support
+        - Accessibility and keyboard support
+        - Documentation
+        - Other
     validations:
       required: true
 
   - type: textarea
     id: problem-statement
     attributes:
-      label: Is your feature request related to a problem?
-      description: A clear and concise description of what the problem or limitation is.
-      placeholder: Describe the current pain point or gap in functionality.
+      label: Problem or limitation
+      description: What is frustrating or missing today?
+      placeholder: Describe the current behavior and why it is a problem.
     validations:
       required: true
 
   - type: textarea
     id: proposed-solution
     attributes:
-      label: Proposed Solution
-      description: Describe what you want to happen. How should this feature work in YumaPlayer?
-      placeholder: Provide a detailed breakdown of the desired behavior or UI changes.
+      label: Proposed solution
+      description: Describe how you want it to work in the desktop app (Linux and Windows).
+      placeholder: Describe the expected behavior, settings placement and interaction.
     validations:
       required: true
 
   - type: textarea
     id: alternatives-considered
     attributes:
-      label: Alternatives Considered
-      description: Any alternative solutions or features you've considered or tried.
-      placeholder: "e.g., Using a different workflow, another app, or a workaround."
+      label: Alternatives considered
+      description: Any workarounds or other designs you considered.
+      placeholder: "Example: Using a separate sync tool or another player."
 
   - type: input
     id: reference-implementation
     attributes:
-      label: Reference Open-Source Implementation (Optional / Recommended)
-      description: Link to an existing FOSS Android player or repo that implements this feature natively.
+      label: Reference implementation (optional)
+      description: Link to an open-source project or upstream YumaPlayer feature that shows the idea.
       placeholder: "https://github.com/owner/repo"
 
   - type: textarea
     id: visual-evidence
     attributes:
-      label: Visual Context & Attachments
-      description: Drag and drop mockups, screenshots, or diagrams here (GitHub automatically uploads files dropped into this box).
-      placeholder: "Drop images/diagrams here or describe the visual concept."
+      label: Mockups or diagrams (optional)
+      description: Drag and drop images that explain the idea. Do not include private data.
+      placeholder: "Drop images or describe the visual concept."
 
   - type: checkboxes
     id: contribution
     attributes:
       label: Contribution
       options:
-        - label: I'd like to work on this myself (willing to open a PR).
+        - label: I would like to work on this and open a pull request.

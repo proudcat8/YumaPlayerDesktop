@@ -2,11 +2,11 @@
 
 ## Summary
 
-<!-- Describe the change in 2-5 concise sentences. -->
+<!-- Describe the change in two to five sentences. -->
 
 ## Cause
 
-<!-- For bug fixes: explain the verified root cause. For features/refactors, write "N/A". -->
+<!-- For bug fixes: explain the verified root cause. For features or refactors: write N/A. -->
 
 ## Linked Work
 
@@ -17,39 +17,41 @@
 
 - [ ] Feature
 - [ ] Bug fix
-- [ ] UI / UX
-- [ ] Performance / memory
-- [ ] Playback / Media3
-- [ ] Lyrics / provider integration
-- [ ] Data / Room / Network
-- [ ] Build / CI / Dependencies
-- [ ] Localization / Docs
+- [ ] UI or UX
+- [ ] Playback or audio
+- [ ] Lyrics
+- [ ] Library or playlists
+- [ ] Sync or backup
+- [ ] Accounts or integrations
+- [ ] Packaging or CI
+- [ ] Documentation
 
-## Affected Modules
+## Affected Areas
 
-- [ ] `:app`
-- [ ] `:core` / `:core:innertube`
-- [ ] `:core:audio-dsp`
-- [ ] `:designsystem`
-- [ ] `:database`
-- [ ] `:lyrics:*`
+- [ ] `desktop` UI
+- [ ] `desktop` state, data or sync
+- [ ] `desktop` playback or auth
+- [ ] `desktop` packaging or workflow
+- [ ] Shared modules (`core`, `flaccore`, `spotifycore`, `lyrics`, other pure-JVM modules)
+- [ ] Documentation or templates
 - [ ] Other:
 
-## Tested on
+## Tested On
 
-<!-- Device model(s), Android version(s), and specifically note API < 31 if applicable. -->
+<!-- List what you actually tested, for example Arch Linux Wayland self-built, Linux .deb, or Windows ZIP. -->
 
-- Device / Emulator:
-- Android version (note API < 31 if tested):
-- Build variant:
+- Platform and session type:
+- Package or build type:
+- Playback tested with mpv and yt-dlp (yes/no):
+- Tests run:
 
-## Not covered
+## Not Covered
 
-<!-- Explicitly list what was not tested, out-of-scope behavior, or known limitations. -->
+<!-- List what was not tested, out of scope, or known limitations. -->
 
-## Screenshots / Recordings
+## Screenshots or Recordings
 
-<!-- Required for UI, player, lyrics, widget, and visual changes. -->
+<!-- Required for visible UI changes. Use a sanitized profile and synthetic data. -->
 
 | Before | After |
 | --- | --- |
@@ -57,7 +59,9 @@
 
 ## Checklist
 
-- [ ] Affected modules compile and tests pass without new compiler warnings.
-- [ ] Clean Architecture & module boundaries respected (`UI -> ViewModel -> UseCase -> Repository`, `collectAsStateWithLifecycle()`, no `runBlocking`).
-- [ ] No unsolicited changes, hardcoded secrets, or sensitive data in logs/commits.
-- [ ] User-facing strings use `stringResource()` and Compose touch targets/insets are preserved (if UI changed).
+- [ ] `./gradlew -p desktop :test --console=plain` passes.
+- [ ] `./gradlew -p desktop createDistributable --console=plain` succeeds when build or packaging changed.
+- [ ] The change is limited to the desktop app and its existing pure-JVM dependencies; no Android app code or Android build plugins were added.
+- [ ] No cookies, tokens, credentials, account identifiers or real library data are included in code, logs, commits or screenshots.
+- [ ] Documentation and privacy notes were updated when behavior, settings paths, storage or networking changed.
+- [ ] No emojis were added to code, UI strings, documentation or commit messages.

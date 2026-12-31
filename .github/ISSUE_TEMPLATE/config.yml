@@ -1,8 +1,11 @@
 blank_issues_enabled: false
 contact_links:
-  - name: Latest Canary Builds
-    url: https://github.com/MuwMx/YumaCanary/releases
-    about: Check the latest Canary / pre-release builds before reporting a bug.
-  - name: Security Vulnerability
-    url: https://github.com/MuwMx/YumaPlayer/security/advisories/new
-    about: Privately report a security vulnerability via GitHub Security Advisories.
+  - name: YumaPlayer Desktop documentation
+    url: https://github.com/proudcat8/YumaPlayerDesktop/blob/main/README.md
+    about: Read setup, build, packaging, privacy and usage notes before opening an issue.
+  - name: Report a security vulnerability
+    url: https://github.com/proudcat8/YumaPlayerDesktop/security/advisories/new
+    about: Report security problems privately through GitHub Security Advisories.
+  - name: YumaPlayer for Android
+    url: https://github.com/MuwMx/YumaPlayer/issues
+    about: Use the upstream tracker for the Android app, shared module bugs and translation work.
