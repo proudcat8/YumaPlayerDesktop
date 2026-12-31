@@ -79,15 +79,32 @@ data class DesktopSettings(
     val audioOffload: Boolean = false,
     val autoImportAndroidBackup: Boolean = true,
     val androidBackupFolder: String = "",
+    /** Sync is on by default so library, playlists and listening time add up across devices automatically. */
     val syncEnabled: Boolean = true,
-    val syncFolder: String = "",
+    /** Default sync folder lives inside the app data dir so nothing has to be configured by hand. */
+    val syncFolder: String = DesktopPaths.dataDir.resolve("sync").absolutePath,
     val webDavUrl: String = "",
     val webDavUser: String = "",
     val webDavPassword: String = "",
-    val lanSyncEnabled: Boolean = false,
+    /** LAN sync server runs by default on port 47832; other Yuma devices on the same network can pull from it. */
+    val lanSyncEnabled: Boolean = true,
     val lanSyncPort: Int = 47832,
     val lanPeerUrl: String = "",
     val syncIntervalMinutes: Int = 15,
+    /** Bit-perfect output: bypasses resampling and sends the source stream untouched to the DAC/mpv. */
+    val bitPerfect: Boolean = false,
+    /** Passthrough: send encoded audio (Dolby/DTS/FLAC) straight to the receiver without decoding. */
+    val passthrough: Boolean = false,
+    /** Gapless playback: start decoding the next track before the current one ends. */
+    val gaplessPlayback: Boolean = true,
+    /** Crossfade length in whole seconds between tracks (0 = disabled). */
+    val crossfadeSeconds: Int = 0,
+    /** Replay gain mode: off | track | album. */
+    val replayGain: String = "off",
+    /** Prefer hardware/audio-device output where available. */
+    val hardwareOutput: Boolean = false,
+    /** Play transition animations between screens. */
+    val transitionsEnabled: Boolean = true,
     val syncWifiOnly: Boolean = false, // unused on desktop; kept for Android parity
     val lastFmEnabled: Boolean = false,
     val lastFmApiKey: String = "",

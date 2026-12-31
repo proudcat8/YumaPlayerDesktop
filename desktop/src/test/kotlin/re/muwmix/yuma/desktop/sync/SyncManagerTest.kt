@@ -75,6 +75,7 @@ class SyncManagerTest {
                         equalizer = payload.equalizer ?: local.equalizer,
                     )
                 },
+                saveSettings = { },
                 importBackup = { Result.failure(IllegalStateException("unused")) },
                 onStatus = { statuses += it },
                 onSynced = { syncedAt.set(it) },
@@ -142,7 +143,8 @@ class SyncManagerTest {
                 pulled.set(payload)
                 local = local.copy(likedSongs = (local.likedSongs + payload.likedSongs).distinctBy { it.id })
                 latch.countDown()
-            },
+            }, 
+            saveSettings = { },
             importBackup = { Result.failure(IllegalStateException("unused")) },
             onStatus = {},
             onSynced = {},
@@ -207,6 +209,7 @@ class SyncManagerTest {
                 getSettings = { settings },
                 buildPayload = { SyncPayload(deviceId = "dev-auto") },
                 pullApply = { _, _ -> },
+                saveSettings = { },
                 importBackup = { file ->
                     imported.set(file)
                     Result.success("Imported test backup")

@@ -212,6 +212,10 @@ class AppController {
             getSettings = { state.settings },
             buildPayload = { buildSyncPayload() },
             pullApply = { payload, applyPreferences -> applySyncPayload(payload, applyPreferences) },
+            saveSettings = { updated ->
+                state.settings = updated
+                persistSettings(updated)
+            },
             importBackup = { file -> importBackupFile(file) },
             onStatus = { status -> scope.launch(Dispatchers.Main) { state.syncStatus = status } },
             onSynced = { timestamp ->
@@ -220,6 +224,12 @@ class AppController {
                         state.settings = state.settings.copy(lastSyncAt = timestamp)
                         persistSettings(state.settings)
                     }
+                }
+            },
+            onPeerFound = { peerUrl ->
+                scope.launch(Dispatchers.Main) {
+                    snackbar("Yuma device found on LAN: $peerUrl")
+                    syncManager.requestSync()
                 }
             },
         )
@@ -1373,6 +1383,10 @@ class AppController {
     fun playQueueIndex(index: Int) {
         val song = state.queue.getOrNull(index) ?: return
         if (index !in state.queue.indices) return
+        // Stop the currently playing track instantly so audio never overlaps while the
+        // next stream is being resolved.
+        scope.launch(Dispatchers.IO) { runCatching { player.stop() } }
+        loadedSongId = null
         state.queueIndex = index
         state.currentSong = song
         state.playbackError = null
@@ -1381,7 +1395,6 @@ class AppController {
         state.durationSec = (song.duration ?: 0).toDouble()
         state.isPlaying = false
         finalizeHistory()
-        loadedSongId = null
         persistLibrary()
         val requestId = ++playRequestId
         val settings = state.settings
@@ -1574,21 +1587,59 @@ class AppController {
 
     // ── Listening history / stats ────────────────────────────────────────
 
+    private fun mergeHistoryEntries(local: List<HistoryEntry>, incomingList: List<HistoryEntry>): List<HistoryEntry> {
+        val byId = LinkedHashMap<String, HistoryEntry>()
+        val byVideo = HashMap<String, HistoryEntry>()
+        local.forEach {
+            byId[it.id] = it
+            byVideo[it.videoId] = it
+        }
+        incomingList.forEach { incoming ->
+            val existing = byId[incoming.id] ?: byVideo[incoming.videoId]
+            if (existing == null) {
+                byId[incoming.id] = incoming
+                byVideo[incoming.videoId] = incoming
+            } else {
+                val merged = existing.copy(
+                    listenedMs = existing.listenedMs + incoming.listenedMs,
+                    durationMs = maxOf(existing.durationMs, incoming.durationMs),
+                    playedAtMs = maxOf(existing.playedAtMs, incoming.playedAtMs),
+                    title = incoming.title.ifBlank { existing.title },
+                    artist = incoming.artist.ifBlank { existing.artist },
+                    thumbnail = incoming.thumbnail ?: existing.thumbnail,
+                    completed = existing.completed || incoming.completed,
+                    source = existing.source,
+                )
+                byId[existing.id] = merged
+                byVideo[existing.videoId] = merged
+            }
+        }
+        return byId.values.sortedByDescending { it.playedAtMs }.take(20_000)
+    }
+
     private fun startHistory(song: SongItem) {
-        val entry = HistoryEntry(
-            id = UUID.randomUUID().toString(),
-            videoId = song.id,
-            title = song.title,
-            artist = song.artists.joinToString(", ") { it.name },
-            album = song.album?.name,
-            thumbnail = song.thumbnail,
-            playedAtMs = System.currentTimeMillis(),
-            listenedMs = 0L,
-            durationMs = ((song.duration ?: 0).coerceAtLeast(0)).toLong() * 1000L,
-            completed = false,
-            source = "desktop",
-        )
-        state.history = state.history.copy(entries = (listOf(entry) + state.history.entries).take(20_000))
+        val now = System.currentTimeMillis()
+        val entries = state.history.entries.toMutableList()
+        val idx = entries.indexOfFirst { it.videoId == song.id }
+        val entry = if (idx >= 0) {
+            entries[idx].copy(playedAtMs = now, source = "desktop")
+        } else {
+            HistoryEntry(
+                id = song.id,
+                videoId = song.id,
+                title = song.title,
+                artist = song.artists.joinToString(", ") { it.name },
+                album = song.album?.name,
+                thumbnail = song.thumbnail,
+                playedAtMs = now,
+                listenedMs = 0L,
+                durationMs = ((song.duration ?: 0).coerceAtLeast(0)).toLong() * 1000L,
+                completed = false,
+                source = "desktop",
+            )
+        }
+        if (idx >= 0) entries[idx] = entry else entries.add(0, entry)
+        state.history = state.history.copy(entries = entries.take(20_000))
         activeHistoryId = entry.id
         lastHistoryTickNs = System.nanoTime()
         persistHistory()
@@ -1795,14 +1846,11 @@ class AppController {
                 state.library = state.library.copy(playlists = byId.values.toList())
             }
             if (payload.history.isNotEmpty()) {
-                val byId = LinkedHashMap<String, HistoryEntry>()
-                (state.history.entries + payload.history).forEach { entry ->
-                    val existing = byId[entry.id]
-                    if (existing == null || entry.listenedMs > existing.listenedMs) byId[entry.id] = entry
-                }
-                state.history = state.history.copy(
-                    entries = byId.values.sortedByDescending { it.playedAtMs }.take(20_000),
-                )
+                // History entries are keyed by video id. When the same song is played on
+                // another device, the listened time is added up so both phones and the
+                // desktop show one combined total (e.g. 1 hr on phone + 2 hr on desktop = 3 hr).
+                val merged = mergeHistoryEntries(state.history.entries, payload.history)
+                state.history = state.history.copy(entries = merged)
             }
             if (applyPreferences) {
                 payload.equalizer?.let { eq ->
@@ -1882,14 +1930,8 @@ class AppController {
             }
             var historyCount = 0
             if (data.history.isNotEmpty()) {
-                val byId = LinkedHashMap<String, HistoryEntry>()
-                (state.history.entries + data.history).forEach { entry ->
-                    val existing = byId[entry.id]
-                    if (existing == null || entry.listenedMs > existing.listenedMs) byId[entry.id] = entry
-                }
-                state.history = state.history.copy(
-                    entries = byId.values.sortedByDescending { it.playedAtMs }.take(20_000),
-                )
+                val merged = mergeHistoryEntries(state.history.entries, data.history)
+                state.history = state.history.copy(entries = merged)
                 historyCount = data.history.size
             }
             data.settingsPatch?.let { patch ->

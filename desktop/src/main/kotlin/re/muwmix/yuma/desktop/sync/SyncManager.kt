@@ -28,7 +28,11 @@ import re.muwmix.yuma.desktop.data.DesktopPaths
 import re.muwmix.yuma.desktop.data.DesktopSettings
 import re.muwmix.yuma.desktop.data.SyncPayload
 import java.io.File
+import java.net.DatagramPacket
+import java.net.DatagramSocket
+import java.net.InetAddress
 import java.net.InetSocketAddress
+import java.net.SocketException
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
 import java.util.concurrent.Executors
@@ -47,9 +51,11 @@ class SyncManager(
     private val getSettings: () -> DesktopSettings,
     private val buildPayload: () -> SyncPayload,
     private val pullApply: suspend (payload: SyncPayload, applyPreferences: Boolean) -> Unit,
+    private val saveSettings: (DesktopSettings) -> Unit,
     private val importBackup: suspend (file: File) -> Result<String>,
     private val onStatus: (String) -> Unit,
     private val onSynced: (Long) -> Unit,
+    private val onPeerFound: ((String) -> Unit)? = null,
 ) {
     private val json = Json { ignoreUnknownKeys = true; isLenient = true; encodeDefaults = true }
     private val http = OkHttpClient.Builder()
@@ -63,6 +69,8 @@ class SyncManager(
     private val trigger = Channel<Boolean>(Channel.CONFLATED)
     private val failedFiles = java.util.concurrent.ConcurrentHashMap<String, Long>()
     private val markerFile = File(DesktopPaths.configDir, "last_android_import.txt")
+    private val discoveryPort = 47833
+    private val discoveryMessage = "YUMA_DISCOVER"
 
     @Volatile private var loopJob: Job? = null
     @Volatile private var server: HttpServer? = null
@@ -84,11 +92,80 @@ class SyncManager(
                 }
             }
         }
+        // UDP responder: other Yuma devices on the LAN can find this one.
+        scope.launch(Dispatchers.IO) {
+            runCatching {
+                val socket = DatagramSocket(discoveryPort)
+                socket.setSoTimeout(1_000)
+                val buffer = ByteArray(1024)
+                val reply = ("YUMA_HERE|$deviceId").toByteArray(Charsets.UTF_8)
+                while (isActive) {
+                    try {
+                        val packet = DatagramPacket(buffer, buffer.size)
+                        socket.receive(packet)
+                        val text = String(packet.data, 0, packet.length, Charsets.UTF_8).trim()
+                        if (text == discoveryMessage) {
+                            val response = DatagramPacket(reply, reply.size, packet.address, packet.port)
+                            socket.send(response)
+                        }
+                    } catch (_: SocketException) {
+                    }
+                }
+            }
+        }
+        // Periodic LAN discovery broadcast.
+        scope.launch(Dispatchers.IO) {
+            while (isActive) {
+                delay(20_000)
+                runCatching { autoDiscoverPeers() }
+            }
+        }
         scope.launch(Dispatchers.IO) {
             while (isActive) {
                 delay(8_000)
                 runCatching { backupScanLoop() }
             }
+        }
+    }
+
+    private fun autoDiscoverPeers() {
+        if (onPeerFound == null) return
+        val settings = getSettings()
+        if (!settings.lanSyncEnabled) return
+        val socket = DatagramSocket()
+        socket.setBroadcast(true)
+        socket.setSoTimeout(2_000)
+        try {
+            val payload = discoveryMessage.toByteArray()
+            val broadcastAddr = InetAddress.getByAddress("255.255.255.255".toByteArray())
+            try {
+                socket.send(DatagramPacket(payload, payload.size, broadcastAddr, discoveryPort))
+            } catch (_: Exception) {
+            }
+            val buffer = ByteArray(1024)
+            val deadline = System.currentTimeMillis() + 2_000
+            while (System.currentTimeMillis() < deadline) {
+                val remaining = deadline - System.currentTimeMillis()
+                socket.setSoTimeout(remaining.toInt().coerceAtLeast(1))
+                try {
+                    val packet = DatagramPacket(buffer, buffer.size)
+                    socket.receive(packet)
+                    val text = String(packet.data, 0, packet.length, Charsets.UTF_8).trim()
+                    if (text.startsWith("YUMA_HERE")) {
+                        val peerDeviceId = text.substringAfter('|')
+                        if (peerDeviceId.isNotBlank() && peerDeviceId != deviceId) {
+                            val peerUrl = "http://${packet.address.hostAddress}:${settings.lanSyncPort}"
+                            scope.launch(Dispatchers.Main) {
+                                saveSettings(settings.copy(lanPeerUrl = peerUrl))
+                                onPeerFound?.invoke(peerUrl)
+                            }
+                        }
+                    }
+                } catch (_: SocketException) {
+                }
+            }
+        } finally {
+            socket.close()
         }
     }
 

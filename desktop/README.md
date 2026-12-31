@@ -4,10 +4,10 @@ Standalone desktop music player for Linux and Windows, built with Kotlin, Compos
 
 - **Platforms:** Linux (X11 or Wayland) and Windows 10 or newer.
 - **Interface:** the mobile language of Yuma, adapted to desktop: sidebar navigation, onboarding, login and guest mode, Home, Search, Library, Stats, full player, bottom player bar and a Settings hub with detail screens. Dynamic artwork accents, dark/light/system themes and an animations toggle are included.
-- **Playback:** streams are resolved by the shared InnerTube and FLAC stack with automatic `yt-dlp` fallback, then played through `mpv` over JSON IPC. Queue, shuffle, repeat, seek, volume, sleep timer and the 10-band equalizer with bass boost, preamp and limiter apply to real playback.
+- **Playback:** streams are resolved by the shared InnerTube and FLAC stack with automatic `yt-dlp` fallback, then played through `mpv` over JSON IPC. Queue, shuffle, repeat, seek, volume, sleep timer and the 10-band equalizer with bass boost, preamp and limiter apply to real playback. Settings also include bit-perfect output (no resampling), passthrough (send encoded audio straight to the receiver), gapless playback, crossfade between tracks, replay gain mode (off/track/album), hardware output preference and play transition animations.
 - **Library:** YouTube Music liked songs, playlists, history, home feed and search; local playlists; grid/list layouts; playlist sorting by default order, recency, title, artist, album or duration; live search inside playlists; add-to-playlist and rename/delete flows.
 - **Accounts:** multiple saved YouTube Music accounts with browser-based sign-in (Chromium remote debugging with JavaFX WebView fallback) and manual cookie paste; Spotify email-code sign-in and playlist import with track matching; full guest mode.
-- **Sync and backup:** optional Android `.backup` import (accounts, cookies, liked songs, playlists, history, Spotify session, equalizer and onboarding), watched backup folder auto-import, two-way library/settings/equalizer sync through a shared folder, WebDAV, or LAN HTTP peer sync on port 47832. YouTube Music library sync runs against the signed-in account.
+- **Sync and backup:** optional Android `.backup` import (accounts, cookies, liked songs, playlists, history, Spotify session, equalizer and onboarding), watched backup folder auto-import, two-way library/settings/equalizer sync through a shared folder, WebDAV, or LAN. Sync is on by default: the sync folder defaults to `<app data>/sync`, the LAN sync server runs by default on port 47832, and Yuma devices on the same network find each other automatically via a UDP discovery broadcast (no manual peer URL or port). Listening time for the same song is summed across devices, so 1 hour on your phone plus 2 hours on the desktop shows 3 hours on both. YouTube Music library sync runs against the signed-in account.
 - **Data:** playlists, liked songs, history, settings, equalizer, cached FLAC provider tokens and Spotify session are stored locally in JSON files. See the data locations below.
 
 ## Requirements
@@ -27,7 +27,7 @@ The packaged app image ships its own Java runtime. GTK 3, X11/Wayland libraries,
 
 ### Windows
 
-- Download `YumaPlayer-1.3.1.msi` (installer) or `YumaPlayer-1.3.1-windows-x64.zip` (portable) from [GitHub Releases](https://github.com/proudcat8/YumaPlayerDesktop/releases/latest).
+- Download `YumaPlayer-1.3.2.msi` (installer) or `YumaPlayer-1.3.2-windows-x64.zip` (portable) from [GitHub Releases](https://github.com/proudcat8/YumaPlayerDesktop/releases/latest).
 - Put `mpv.exe`, `yt-dlp.exe` and `ffmpeg.exe` on `PATH`; they are not bundled.
 - Building needs JDK 21 and [WiX Toolset 3](https://wixtoolset.org/) for MSI/EXE output.
 - Build the app image with `.\gradlew.bat -p desktop createDistributable`, or the MSI installer with `packageMsi`.
@@ -84,8 +84,8 @@ desktop/packaging/linux/build-packages.sh
 
 Outputs:
 
-- `desktop/build/packages/YumaPlayer-1.3.1-linux-x86_64.tar.gz`: portable app image; extract and run `YumaPlayer/bin/YumaPlayer`.
-- `desktop/build/packages/YumaPlayer_1.3.1_amd64.deb`: installs `/usr/lib/yumaplayer`, `/usr/bin/yumaplayer`, icons and a desktop entry. The script builds the `.deb` with `ar`/`tar`, so it does not require `dpkg-deb` on the build host.
+- `desktop/build/packages/YumaPlayer-1.3.2-linux-x86_64.tar.gz`: portable app image; extract and run `YumaPlayer/bin/YumaPlayer`.
+- `desktop/build/packages/YumaPlayer_1.3.2_amd64.deb`: installs `/usr/lib/yumaplayer`, `/usr/bin/yumaplayer`, icons and a desktop entry. The script builds the `.deb` with `ar`/`tar`, so it does not require `dpkg-deb` on the build host.
 
 ### Arch packaging files
 
@@ -120,11 +120,11 @@ Open **Settings > Sync & backup** to configure sync:
 - **Android backup import:** import a YumaPlayer/ArchiveTune `.backup` file manually, or enable **Auto-import Android backup** and point **Android backup folder** at the folder where backups appear. The importer reads `settings.xml`, `song.db` and `spotify_login5.json` from the archive and merges accounts, cookies, liked songs, playlists, history, equalizer, Spotify session and onboarding state.
 - **Folder sync:** point **Sync folder** at a shared folder (Syncthing, Nextcloud, Dropbox, Drive). Yuma reads and writes `yuma-sync.json` there.
 - **WebDAV:** set the WebDAV URL, username and password; Yuma syncs `yuma-sync.json` at that base URL.
-- **LAN sync:** enable the LAN sync server and optionally set a peer URL such as `http://phone:47832`. The desktop server binds all interfaces on port 47832 by default and serves `/yuma/sync` and `/yuma/sync.json` without authentication. Anyone who can reach that port can read the sync payload or post a replacement payload that gets merged into your library. Enable it only on a network you trust, and never expose the port to the internet.
+- **LAN sync:** on by default. Yuma devices on the same network discover each other automatically (UDP discovery on port 47833) and set the peer URL for you; no manual peer URL is needed. The desktop server binds all interfaces on port 47832 by default and serves `/yuma/sync` and `/yuma/sync.json` without authentication. Anyone who can reach that port can read the sync payload or post a replacement payload that gets merged into your library. Enable it only on a network you trust, and never expose the port to the internet.
 - **Backup scanning:** when **Auto-import Android backup** is enabled (the default), the app scans the configured backup folder and sync folder, or otherwise recent files in `Downloads`, `Sync`, common cloud folders and your home directory, for `.zip`, `.json` or `.backup` files whose names contain `yuma`, `archivetune` or `backup`. Imported backups can contain account cookies and Spotify credentials, so keep those folders private.
 - The sync payload contains liked songs, playlists, history, equalizer and a small subset of library/playback settings, plus a device ID and timestamp. Account cookies and the Spotify session are only merged when you import an Android backup archive. Treat sync destinations and backup files as sensitive storage.
 
-There is no proprietary cloud relay; live phone-to-desktop transfer needs a shared folder, WebDAV server or LAN peer endpoint.
+There is no proprietary cloud relay; live phone-to-desktop transfer happens automatically over a shared folder, WebDAV, or LAN (devices on the same network find each other via UDP discovery).
 
 ## Data locations
 

@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -75,6 +76,10 @@ import re.muwmix.yuma.desktop.ui.YumaDialogs
 import re.muwmix.yuma.desktop.ui.YumaSnackbarHost
 import re.muwmix.yuma.desktop.util.ArtworkColor
 import java.awt.Dimension
+import java.awt.SystemTray
+import java.awt.TrayIcon
+import java.awt.event.ActionListener
+import javax.imageio.ImageIO
 import androidx.compose.ui.graphics.vector.ImageVector
 
 fun main() = application {
@@ -102,6 +107,12 @@ fun main() = application {
         } else {
             null
         }
+    }
+
+    // System-tray icon so YumaPlayer shows in the top bar / notification area instead of a
+    // generic gray box, and keeps running when the window is closed.
+    SideEffect {
+        installSystemTray(controller)
     }
 
     Window(
@@ -189,15 +200,11 @@ private fun Sidebar(controller: AppController) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(11.dp),
         ) {
-            Box(
-                modifier = Modifier
-                    .size(40.dp)
-                    .clip(RoundedCornerShape(13.dp))
-                    .background(palette.gradientPrimary),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(Icons.Rounded.LibraryMusic, contentDescription = null, tint = Color.White, modifier = Modifier.size(22.dp))
-            }
+            Image(
+                painter = painterResource("icons/yuma.png"),
+                contentDescription = "YumaPlayer",
+                modifier = Modifier.size(40.dp).clip(RoundedCornerShape(13.dp)),
+            )
             Column {
                 Text(
                     text = "YumaPlayer",
@@ -424,4 +431,34 @@ private fun handleShortcut(controller: AppController, event: KeyEvent): Boolean 
         }
     }
     return false
+}
+
+/**
+ * Installs a system-tray icon for YumaPlayer so the app appears in the desktop top bar /
+ * notification area with the real logo, and can be reopened or quit from there.
+ */
+private fun installSystemTray(controller: AppController) {
+    runCatching {
+        if (!SystemTray.isSupported()) return@runCatching
+        val tray = SystemTray.getSystemTray()
+        val classLoader = Thread.currentThread().contextClassLoader
+        val image = ImageIO.read(
+            classLoader
+                ?.getResourceAsStream("icons/yuma.png")
+                ?: throw IllegalStateException("icons/yuma.png not found on classpath"),
+        )
+        val popup = java.awt.PopupMenu().apply {
+            addSeparator()
+            add(java.awt.MenuItem("Quit YumaPlayer").apply {
+                addActionListener(ActionListener { _ ->
+                    runCatching { controller.shutdown() }
+                    kotlin.system.exitProcess(0)
+                })
+            })
+        }
+        val icon = TrayIcon(image, "YumaPlayer", popup).apply {
+            isImageAutoSize = true
+        }
+        tray.add(icon)
+    }
 }

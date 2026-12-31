@@ -297,6 +297,9 @@ class MpvPlayer(
             loadedOnce = true
             timePosSec = 0.0
             durationSec = 0.0
+            // Pause any currently playing track first so the previous audio stops the
+            // instant a new song is selected, before the replacement stream is loaded.
+            commandBlocking("set_property", "pause", true)
             val headerArray = buildJsonArray {
                 headers.forEach { (k, v) -> add(JsonPrimitive("$k: $v")) }
             }

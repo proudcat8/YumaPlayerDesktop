@@ -146,7 +146,7 @@ private fun SettingsRoot(controller: AppController, onOpen: (SettingsPage) -> Un
         }
         item {
             Text(
-                text = "YumaPlayer Desktop 1.3.1",
+                text = "YumaPlayer Desktop 1.3.2",
                 style = MaterialTheme.typography.labelSmall,
                 color = palette.textTertiary,
                 modifier = Modifier.padding(start = 4.dp),
@@ -527,9 +527,15 @@ private fun LazyListScope.settingsAppearance(controller: AppController) {
         SettingsCard {
             ToggleSetting(
                 title = "Animations",
-                subtitle = "Animated alerts, transitions and pager movement",
+                subtitle = "Animated alerts and pager movement",
                 checked = settings.animationsEnabled,
                 onCheckedChange = { checked -> controller.updateSettings { it.copy(animationsEnabled = checked) } },
+            )
+            ToggleSetting(
+                title = "Play transitions",
+                subtitle = "Animate screen transitions between app screens",
+                checked = settings.transitionsEnabled,
+                onCheckedChange = { checked -> controller.updateSettings { it.copy(transitionsEnabled = checked) } },
             )
             ToggleSetting(
                 title = "Grid library view",
@@ -633,6 +639,66 @@ private fun LazyListScope.settingsPlayback(
                 subtitle = "Prefer audio-only tracks over video uploads",
                 checked = settings.videoFilter,
                 onCheckedChange = { checked -> controller.updateSettings { it.copy(videoFilter = checked) } },
+            )
+        }
+    }
+    item {
+        val settings = controller.state.settings
+        val palette = LocalYumaPalette.current
+        SettingsCard {
+            SettingsSectionLabel("Audio output & transitions")
+            ToggleSetting(
+                title = "Bit-perfect output",
+                subtitle = "Send the source stream untouched to the output device (no resampling)",
+                checked = settings.bitPerfect,
+                onCheckedChange = { checked -> controller.updateSettings { it.copy(bitPerfect = checked) } },
+            )
+            ToggleSetting(
+                title = "Passthrough",
+                subtitle = "Pass encoded audio (FLAC / Dolby / DTS) straight to the receiver",
+                checked = settings.passthrough,
+                onCheckedChange = { checked -> controller.updateSettings { it.copy(passthrough = checked) } },
+            )
+            ToggleSetting(
+                title = "Gapless playback",
+                subtitle = "Decode the next track before the current one ends",
+                checked = settings.gaplessPlayback,
+                onCheckedChange = { checked -> controller.updateSettings { it.copy(gaplessPlayback = checked) } },
+            )
+            ToggleSetting(
+                title = "Hardware output",
+                subtitle = "Prefer the system/audio-device output path",
+                checked = settings.hardwareOutput,
+                onCheckedChange = { checked -> controller.updateSettings { it.copy(hardwareOutput = checked) } },
+            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Text(
+                    text = "Replay gain",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = palette.textPrimary,
+                )
+                Spacer(Modifier.weight(1f))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf("off" to "Off", "track" to "Track", "album" to "Album").forEach { (value, label) ->
+                        YumaChip(
+                            label = label,
+                            selected = settings.replayGain == value,
+                            onClick = { controller.updateSettings { it.copy(replayGain = value) } },
+                        )
+                    }
+                }
+            }
+            Spacer(Modifier.height(8.dp))
+            SettingsNumberField(
+                label = "Crossfade between tracks (seconds)",
+                value = settings.crossfadeSeconds,
+                onValueChange = { seconds ->
+                    controller.updateSettings { it.copy(crossfadeSeconds = seconds.coerceIn(0, 30)) }
+                },
             )
         }
     }
@@ -945,7 +1011,7 @@ private fun LazyListScope.settingsAbout(controller: AppController) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text("YumaPlayer Desktop", style = MaterialTheme.typography.titleMedium, color = palette.textPrimary, fontWeight = FontWeight.Bold)
                     Text(
-                        "Version 1.3.1 • Linux and Windows • GPL-3.0",
+                        "Version 1.3.2 • Linux and Windows • GPL-3.0",
                         style = MaterialTheme.typography.bodySmall,
                         color = palette.textSecondary,
                     )
