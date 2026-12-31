@@ -82,7 +82,7 @@ compose.desktop {
             packageName = "YumaPlayer"
             packageVersion = "1.3.1"
             description = "YumaPlayer Desktop"
-            vendor = "proudcat8 / MuwMix"
+            vendor = "proudcat8"
             linux {
                 menuGroup = "AudioVideo"
                 shortcut = true

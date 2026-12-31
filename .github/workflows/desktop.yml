@@ -79,18 +79,6 @@ jobs:
       - name: Build MSI installer
         run: .\gradlew.bat -p desktop packageMsi --console=plain
 
-      - name: Show MSI packaging logs
-        if: failure()
-        shell: pwsh
-        run: |
-          Get-Command candle.exe, light.exe -ErrorAction SilentlyContinue | Format-Table Name, Source -AutoSize
-          $wixRoot = Join-Path ${env:ProgramFiles(x86)} 'WiX Toolset v3.14'
-          if (Test-Path $wixRoot) { Get-ChildItem $wixRoot -Recurse -Depth 2 | Select-Object -First 20 FullName }
-          Get-ChildItem desktop/build/compose/logs/packageMsi -ErrorAction SilentlyContinue | ForEach-Object {
-            Write-Host "=== $($_.Name) ==="
-            Get-Content $_.FullName
-          }
-
       - name: Package Windows app image
         shell: pwsh
         run: |
