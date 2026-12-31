@@ -146,7 +146,7 @@ private fun SettingsRoot(controller: AppController, onOpen: (SettingsPage) -> Un
         }
         item {
             Text(
-                text = "YumaPlayer Desktop 1.3.2",
+                text = "YumaPlayer Desktop 1.3.3",
                 style = MaterialTheme.typography.labelSmall,
                 color = palette.textTertiary,
                 modifier = Modifier.padding(start = 4.dp),
@@ -1011,7 +1011,7 @@ private fun LazyListScope.settingsAbout(controller: AppController) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text("YumaPlayer Desktop", style = MaterialTheme.typography.titleMedium, color = palette.textPrimary, fontWeight = FontWeight.Bold)
                     Text(
-                        "Version 1.3.2 • Linux and Windows • GPL-3.0",
+                        "Version 1.3.3 • Linux and Windows • GPL-3.0",
                         style = MaterialTheme.typography.bodySmall,
                         color = palette.textSecondary,
                     )

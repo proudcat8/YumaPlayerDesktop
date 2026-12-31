@@ -27,7 +27,7 @@ The packaged app image ships its own Java runtime. GTK 3, X11/Wayland libraries,
 
 ### Windows
 
-- Download `YumaPlayer-1.3.2.msi` (installer) or `YumaPlayer-1.3.2-windows-x64.zip` (portable) from [GitHub Releases](https://github.com/proudcat8/YumaPlayerDesktop/releases/latest).
+- Download `YumaPlayer-1.3.3.msi` (installer) or `YumaPlayer-1.3.3-windows-x64.zip` (portable) from [GitHub Releases](https://github.com/proudcat8/YumaPlayerDesktop/releases/latest).
 - Put `mpv.exe`, `yt-dlp.exe` and `ffmpeg.exe` on `PATH`; they are not bundled.
 - Building needs JDK 21 and [WiX Toolset 3](https://wixtoolset.org/) for MSI/EXE output.
 - Build the app image with `.\gradlew.bat -p desktop createDistributable`, or the MSI installer with `packageMsi`.
@@ -84,8 +84,8 @@ desktop/packaging/linux/build-packages.sh
 
 Outputs:
 
-- `desktop/build/packages/YumaPlayer-1.3.2-linux-x86_64.tar.gz`: portable app image; extract and run `YumaPlayer/bin/YumaPlayer`.
-- `desktop/build/packages/YumaPlayer_1.3.2_amd64.deb`: installs `/usr/lib/yumaplayer`, `/usr/bin/yumaplayer`, icons and a desktop entry. The script builds the `.deb` with `ar`/`tar`, so it does not require `dpkg-deb` on the build host.
+- `desktop/build/packages/YumaPlayer-1.3.3-linux-x86_64.tar.gz`: portable app image; extract and run `YumaPlayer/bin/YumaPlayer`.
+- `desktop/build/packages/YumaPlayer_1.3.3_amd64.deb`: installs `/usr/lib/yumaplayer`, `/usr/bin/yumaplayer`, icons and a desktop entry. The script builds the `.deb` with `ar`/`tar`, so it does not require `dpkg-deb` on the build host.
 
 ### Arch packaging files
 
