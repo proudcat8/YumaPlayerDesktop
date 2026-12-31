@@ -27,10 +27,11 @@ The packaged app image ships its own Java runtime. GTK 3, X11/Wayland libraries,
 
 ### Windows
 
-- Put `mpv.exe`, `yt-dlp.exe` and `ffmpeg.exe` on `PATH`.
-- Building needs JDK 21 for `jpackage` MSI/EXE output.
-- Build the app image with `.\gradlew.bat -p desktop createDistributable`, or MSI/EXE with `packageMsi` / `packageExe` (the latter requires [WiX Toolset 3](https://wixtoolset.org/)).
-- The GitHub Actions workflow [`.github/workflows/desktop.yml`](../.github/workflows/desktop.yml) builds and uploads Linux (tarball and `.deb`) and Windows (portable `.zip` and optional `.msi`) artifacts on pushes that touch the desktop app, shared modules, Gradle files or workflow, and can also be run manually with `workflow_dispatch`.
+- Download `YumaPlayer-1.3.1-windows-x64.msi` (installer) or `YumaPlayer-1.3.1-windows-x64.zip` (portable) from [GitHub Releases](https://github.com/proudcat8/YumaPlayerDesktop/releases/latest).
+- Put `mpv.exe`, `yt-dlp.exe` and `ffmpeg.exe` on `PATH`; they are not bundled.
+- Building needs JDK 21 and [WiX Toolset 3](https://wixtoolset.org/) for MSI/EXE output.
+- Build the app image with `.\gradlew.bat -p desktop createDistributable`, or the MSI installer with `packageMsi`.
+- The GitHub Actions workflow [`.github/workflows/desktop.yml`](../.github/workflows/desktop.yml) builds and uploads Linux (tarball and `.deb`) and Windows (portable `.zip` and `.msi`) artifacts on pushes that touch the desktop app, shared modules, Gradle files or workflow, and can also be run manually with `workflow_dispatch`. Pushing a `v*` tag publishes all packages plus `SHA256SUMS.txt` to a GitHub Release.
 
 ## Build and test
 
@@ -50,7 +51,19 @@ Java 21 is used as the toolchain; Gradle can provision it if it is not installed
 
 ## Install on Linux
 
-### User-local install (no root, adds app menu entry)
+### One command from a clone (no root)
+
+```bash
+git clone https://github.com/proudcat8/YumaPlayerDesktop.git
+cd YumaPlayerDesktop
+./install.sh
+```
+
+`install.sh` installs missing `mpv`, `yt-dlp`, `ffmpeg` and Java packages through the system package manager when needed, builds the app image and installs it for the current user under `~/.local`. Options: `--skip-deps`, `--no-tests`, `--uninstall`.
+
+If playback reports `No playable stream found`, update to the latest release and make sure `yt-dlp` is installed and on your `PATH`. The resolver falls back to `yt-dlp` when InnerTube returns no audio format.
+
+### Manual user-local install (no root, adds app menu entry)
 
 ```bash
 ./gradlew -p desktop createDistributable --console=plain
@@ -71,8 +84,8 @@ desktop/packaging/linux/build-packages.sh
 
 Outputs:
 
-- `desktop/build/packages/YumaPlayer-1.3.0-linux-x86_64.tar.gz`: portable app image; extract and run `YumaPlayer/bin/YumaPlayer`.
-- `desktop/build/packages/YumaPlayer_1.3.0_amd64.deb`: installs `/usr/lib/yumaplayer`, `/usr/bin/yumaplayer`, icons and a desktop entry. The script builds the `.deb` with `ar`/`tar`, so it does not require `dpkg-deb` on the build host.
+- `desktop/build/packages/YumaPlayer-1.3.1-linux-x86_64.tar.gz`: portable app image; extract and run `YumaPlayer/bin/YumaPlayer`.
+- `desktop/build/packages/YumaPlayer_1.3.1_amd64.deb`: installs `/usr/lib/yumaplayer`, `/usr/bin/yumaplayer`, icons and a desktop entry. The script builds the `.deb` with `ar`/`tar`, so it does not require `dpkg-deb` on the build host.
 
 ### Arch packaging files
 

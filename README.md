@@ -120,7 +120,10 @@ There are no ads and no analytics SDKs. Everything is stored locally unless you 
 
 ## Download and install
 
-YumaPlayer Desktop is distributed as a self-contained app image with its own Java runtime, so end users do not need to install Java. Linux and Windows packages are built by the [Build Desktop workflow](https://github.com/proudcat8/YumaPlayerDesktop/actions/workflows/desktop.yml); every push that touches the desktop app, shared modules or workflow uploads Linux (`.tar.gz`, `.deb`) and Windows (`.zip`, `.msi`) artifacts.
+YumaPlayer Desktop is distributed as a self-contained app image with its own Java runtime, so end users do not need to install Java. Prebuilt Linux and Windows packages are published on [GitHub Releases](https://github.com/proudcat8/YumaPlayerDesktop/releases/latest):
+
+- **Linux:** `.deb` package and portable `.tar.gz` archive
+- **Windows:** `.msi` installer and portable `.zip` archive
 
 Runtime requirements on both platforms:
 
@@ -129,18 +132,28 @@ Runtime requirements on both platforms:
 - `ffmpeg` (recommended for the best audio-merging support)
 - A normal desktop session: X11 or Wayland on Linux, Windows 10 or newer on Windows
 
+If playback reports `No playable stream found`, update to the latest release and make sure `yt-dlp` is installed and on your `PATH`. The stream resolver falls back to `yt-dlp` when YouTube's InnerTube endpoints return no audio format.
+
 ### Linux
+
+The fastest install from a clone is:
+
+```bash
+git clone https://github.com/proudcat8/YumaPlayerDesktop.git
+cd YumaPlayerDesktop
+./install.sh
+```
+
+`install.sh` checks for `mpv`, `yt-dlp`, `ffmpeg` and Java, installs missing packages through `pacman`, `apt-get`, `dnf` or `zypper` when available, builds the app image and installs it for your user under `~/.local` without root. When it finishes, launch **YumaPlayer** from the application menu or run `yumaplayer`. Pass `--skip-deps` to skip system package installation, `--no-tests` to skip the unit tests, or `--uninstall` to remove the user install.
+
+To install dependencies and build manually:
 
 ```bash
 # Arch
 sudo pacman -S mpv yt-dlp ffmpeg
 # Debian / Ubuntu
 sudo apt install mpv yt-dlp ffmpeg
-```
 
-Build and install the app image for your user (no root, adds an app menu entry):
-
-```bash
 ./gradlew -p desktop :test createDistributable --console=plain
 desktop/packaging/linux/install-local.sh
 ```
@@ -159,21 +172,23 @@ desktop/packaging/linux/build-packages.sh
 
 Outputs are written to `desktop/build/packages/`:
 
-- `YumaPlayer-1.3.0-linux-x86_64.tar.gz`
-- `YumaPlayer_1.3.0_amd64.deb`
+- `YumaPlayer-1.3.1-linux-x86_64.tar.gz`
+- `YumaPlayer_1.3.1_amd64.deb`
 
 Arch packaging files (PKGBUILD and `.SRCINFO`) live in [`desktop/packaging/aur`](desktop/packaging/aur). The package is not submitted to the AUR by this repository automatically.
 
 ### Windows
 
-Put `mpv.exe`, `yt-dlp.exe` and `ffmpeg.exe` on `PATH`, then build with JDK 21:
+Download the latest `.msi` installer (or the portable `.zip`) from [Releases](https://github.com/proudcat8/YumaPlayerDesktop/releases/latest) and run it. Put `mpv.exe`, `yt-dlp.exe` and `ffmpeg.exe` on `PATH`; they are external playback dependencies and are not bundled in the installer.
+
+To build the installer from source with JDK 21 and [WiX Toolset 3](https://wixtoolset.org/):
 
 ```powershell
 .\gradlew.bat -p desktop :test createDistributable --console=plain
-.\gradlew.bat -p desktop packageMsi --console=plain  # optional, requires WiX Toolset 3
+.\gradlew.bat -p desktop packageMsi --console=plain
 ```
 
-The portable app image is written under `desktop\build\compose\binaries\main\app\YumaPlayer\`. The Windows CI job also uploads a portable `.zip` and an optional `.msi`.
+The MSI is written under `desktop\build\compose\binaries\main\msi\`. The portable app image is written under `desktop\build\compose\binaries\main\app\YumaPlayer\`, and the [Build Desktop workflow](.github/workflows/desktop.yml) uploads the Windows `.zip`, `.msi`, Linux `.tar.gz` and `.deb`. Pushing a tag like `v1.3.1` publishes those files and `SHA256SUMS.txt` to a GitHub Release automatically.
 
 ---
 
