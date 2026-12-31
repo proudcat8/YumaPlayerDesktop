@@ -171,7 +171,7 @@ fun OnboardingScreen(controller: AppController) {
                 }
                 Spacer(Modifier.weight(1f))
                 Text(
-                    text = "Version 1.3.1",
+                    text = "Version 1.3.2",
                     style = MaterialTheme.typography.labelSmall,
                     color = palette.textTertiary,
                 )

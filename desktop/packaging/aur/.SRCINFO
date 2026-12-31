@@ -1,6 +1,6 @@
 pkgbase = yumaplayer-desktop
 	pkgdesc = YumaPlayer desktop client: YouTube Music, Spotify import and FLAC playback
-	pkgver = 1.3.1
+	pkgver = 1.3.2
 	pkgrel = 1
 	url = https://github.com/proudcat8/YumaPlayerDesktop
 	arch = x86_64
@@ -29,7 +29,7 @@ pkgbase = yumaplayer-desktop
 	depends = yt-dlp
 	options = !strip
 	options = !debug
-	source = yumaplayer-desktop-1.3.1.tar.gz::https://github.com/proudcat8/YumaPlayerDesktop/archive/refs/tags/v1.3.1.tar.gz
+	source = yumaplayer-desktop-1.3.2.tar.gz::https://github.com/proudcat8/YumaPlayerDesktop/archive/refs/tags/v1.3.2.tar.gz
 	sha256sums = f4c0b7a6cb1d0b9472410eeb1c0523baa3ff79813f5b6dd30386e6ae1a1cc50f
 
 pkgname = yumaplayer-desktop
