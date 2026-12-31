@@ -9,7 +9,7 @@ license=('GPL-3.0-only')
 depends=('alsa-lib' 'fontconfig' 'freetype2' 'ffmpeg' 'gdk-pixbuf2' 'glib2' 'gtk3' 'hicolor-icon-theme' 'libx11' 'libxcomposite' 'libxdamage' 'libxext' 'libxfixes' 'libxi' 'libxrandr' 'libxrender' 'libxtst' 'mesa' 'mpv' 'pango' 'yt-dlp')
 makedepends=('jdk21-openjdk')
 source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
-sha256sums=('f4c0b7a6cb1d0b9472410eeb1c0523baa3ff79813f5b6dd30386e6ae1a1cc50f')
+sha256sums=('0c6be9662d8fbeacaa0cc58e56368f4e389e2038e491afc13281fc82eb208f1d')
 options=('!strip' '!debug')
 
 package() {
