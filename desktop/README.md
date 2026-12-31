@@ -27,7 +27,7 @@ The packaged app image ships its own Java runtime. GTK 3, X11/Wayland libraries,
 
 ### Windows
 
-- Download `YumaPlayer-1.3.1-windows-x64.msi` (installer) or `YumaPlayer-1.3.1-windows-x64.zip` (portable) from [GitHub Releases](https://github.com/proudcat8/YumaPlayerDesktop/releases/latest).
+- Download `YumaPlayer-1.3.1.msi` (installer) or `YumaPlayer-1.3.1-windows-x64.zip` (portable) from [GitHub Releases](https://github.com/proudcat8/YumaPlayerDesktop/releases/latest).
 - Put `mpv.exe`, `yt-dlp.exe` and `ffmpeg.exe` on `PATH`; they are not bundled.
 - Building needs JDK 21 and [WiX Toolset 3](https://wixtoolset.org/) for MSI/EXE output.
 - Build the app image with `.\gradlew.bat -p desktop createDistributable`, or the MSI installer with `packageMsi`.

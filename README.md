@@ -179,7 +179,7 @@ Arch packaging files (PKGBUILD and `.SRCINFO`) live in [`desktop/packaging/aur`]
 
 ### Windows
 
-Download the latest `.msi` installer (or the portable `.zip`) from [Releases](https://github.com/proudcat8/YumaPlayerDesktop/releases/latest) and run it. Put `mpv.exe`, `yt-dlp.exe` and `ffmpeg.exe` on `PATH`; they are external playback dependencies and are not bundled in the installer.
+Download the latest `.msi` installer (currently [`YumaPlayer-1.3.1.msi`](https://github.com/proudcat8/YumaPlayerDesktop/releases/download/v1.3.1/YumaPlayer-1.3.1.msi)) or the portable `.zip` from [Releases](https://github.com/proudcat8/YumaPlayerDesktop/releases/latest) and run it. Put `mpv.exe`, `yt-dlp.exe` and `ffmpeg.exe` on `PATH`; they are external playback dependencies and are not bundled in the installer.
 
 To build the installer from source with JDK 21 and [WiX Toolset 3](https://wixtoolset.org/):
 
